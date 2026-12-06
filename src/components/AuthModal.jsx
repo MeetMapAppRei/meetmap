@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { getAuthRedirectUrl } from '../lib/apiOrigin'
 import { signIn, signUp, supabase } from '../lib/supabase'
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
+
+const dark = themePalette(false)
 
 const S = {
   overlay: {
@@ -16,19 +19,19 @@ const S = {
   sheet: {
     width: '100%',
     maxWidth: 480,
-    background: '#0F0F0F',
+    background: dark.panel,
     borderRadius: '20px 20px 0 0',
-    border: '1px solid #1A1A1A',
+    border: `1px solid ${dark.panelBorder}`,
     padding: '28px 24px 48px',
     animation: 'slideUp 0.3s ease',
   },
   input: {
     width: '100%',
-    background: '#141414',
-    border: '1px solid #222',
+    background: dark.input,
+    border: `1px solid ${dark.inputBorder}`,
     borderRadius: 10,
     padding: '12px 14px',
-    color: '#F0F0F0',
+    color: dark.text,
     fontFamily: "'DM Sans', sans-serif",
     fontSize: 14,
     outline: 'none',
@@ -37,8 +40,8 @@ const S = {
   },
   btn: {
     width: '100%',
-    background: '#FF6B35',
-    color: '#0A0A0A',
+    background: ACCENT,
+    color: ON_ACCENT,
     border: 'none',
     borderRadius: 10,
     padding: 14,
@@ -117,7 +120,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }) {
   }
   const closeColor = isLight ? '#666' : '#555'
   const helperText = isLight ? '#666' : '#555'
-  const forgotLinkColor = isLight ? '#FF6B35' : '#FF6B35'
+  const forgotLinkColor = ACCENT
 
   const handle = async () => {
     setError('')
@@ -202,7 +205,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }) {
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: 28,
               letterSpacing: 2,
-              color: '#FF6B35',
+              color: ACCENT,
             }}
           >
             {titles[mode]}

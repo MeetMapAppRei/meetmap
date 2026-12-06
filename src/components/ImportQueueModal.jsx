@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
 import { normalizeEventType } from '../lib/postEventValidation'
 
 const TYPE_LABELS = {
@@ -54,24 +55,25 @@ export default function ImportQueueModal({
   onClose,
 }) {
   const { isLight } = useTheme()
+  const t = themePalette(isLight)
 
   const [editingId, setEditingId] = useState(null)
   const [draft, setDraft] = useState(null)
 
   const overlayBg = isLight ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.92)'
-  const panelBg = isLight ? '#FFFFFF' : '#0F0F0F'
-  const panelBorder = isLight ? '#E5E5E5' : '#1A1A1A'
-  const textMuted = isLight ? '#666' : '#888'
-  const btnBorder = isLight ? '#E5E5E5' : '#222'
-  const btnBg = isLight ? '#F2F2F2' : '#141414'
+  const panelBg = t.panel
+  const panelBorder = t.panelBorder
+  const textMuted = t.muted
+  const btnBorder = t.border
+  const btnBg = isLight ? t.chipBg : t.inset
   const closeColor = isLight ? '#666' : '#fff'
 
   const pendingCount = useMemo(() => (imports || []).length, [imports])
 
-  const inputBg = isLight ? '#FFFFFF' : '#141414'
-  const inputBorder = isLight ? '#E5E5E5' : '#222'
-  const inputText = isLight ? '#111111' : '#F0F0F0'
-  const labelText = isLight ? '#666' : '#888'
+  const inputBg = t.input
+  const inputBorder = t.inputBorder
+  const inputText = t.text
+  const labelText = t.muted
   const textAreaBg = inputBg
 
   const makeDraft = (i) => ({
@@ -129,7 +131,7 @@ export default function ImportQueueModal({
                 fontFamily: "'Bebas Neue', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
-                color: '#FF6B35',
+                color: ACCENT,
               }}
             >
               IMPORT QUEUE
@@ -258,7 +260,7 @@ export default function ImportQueueModal({
                               fontFamily: "'DM Sans', sans-serif",
                               fontSize: 14,
                               fontWeight: 800,
-                              color: isLight ? '#111' : '#F0F0F0',
+                              color: t.text,
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -309,7 +311,7 @@ export default function ImportQueueModal({
                             target="_blank"
                             rel="noreferrer"
                             style={{
-                              color: '#FF6B35',
+                              color: ACCENT,
                               fontFamily: "'DM Sans', sans-serif",
                               fontSize: 12,
                               textDecoration: 'underline',
@@ -336,7 +338,7 @@ export default function ImportQueueModal({
                             target="_blank"
                             rel="noreferrer"
                             style={{
-                              color: '#FF6B35',
+                              color: ACCENT,
                               fontFamily: "'DM Sans', sans-serif",
                               fontSize: 12,
                               textDecoration: 'underline',
@@ -423,9 +425,9 @@ export default function ImportQueueModal({
                         <button
                           onClick={() => onApprove?.(i)}
                           style={{
-                            background: ready ? '#FF6B35' : isLight ? '#EDEDED' : '#222',
+                            background: ready ? ACCENT : t.inset,
                             border: 'none',
-                            color: ready ? '#0A0A0A' : isLight ? '#666' : '#888',
+                            color: ready ? ON_ACCENT : t.muted,
                             borderRadius: 10,
                             padding: '10px 16px',
                             cursor: ready ? 'pointer' : 'not-allowed',
@@ -598,7 +600,7 @@ export default function ImportQueueModal({
                                             fontSize: 12,
                                             padding: '5px 9px',
                                             borderRadius: 6,
-                                            border: `1px solid ${draft.date === d ? '#FF6B35' : btnBorder}`,
+                                            border: `1px solid ${draft.date === d ? ACCENT : btnBorder}`,
                                             background:
                                               draft.date === d ? 'rgba(255,107,53,0.12)' : btnBg,
                                             color: inputText,
@@ -883,9 +885,9 @@ export default function ImportQueueModal({
                               }}
                               disabled={approvingId === i.id}
                               style={{
-                                background: '#FF6B35',
+                                background: ACCENT,
                                 border: 'none',
-                                color: '#0A0A0A',
+                                color: ON_ACCENT,
                                 borderRadius: 10,
                                 padding: '10px 16px',
                                 cursor: approvingId === i.id ? 'default' : 'pointer',

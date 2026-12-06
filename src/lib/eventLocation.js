@@ -92,12 +92,19 @@ function directionsUrlForDestination(destination, region, useAppleMaps) {
 
 /**
  * Maps link for "Directions".
- * Uses the user's saved preference (Apple Maps or Google Maps).
+ * Uses the user's saved preference (Apple Maps, Google Maps, or Waze).
  * - Full "street, city, ST" text → send that (resolves well; Boston case).
  * - Street-only text but pin exists → use lat/lng (West Chester case when city missing in row).
+ * - Waze prefers lat/lng when the pin exists.
  * @param {object} [options]
- * @param {'apple' | 'google'} [options.app]
+ * @param {'apple' | 'google' | 'waze'} [options.app]
  */
+function wazeDirectionsUrl(query, lat, lng, hasCoords) {
+  if (hasCoords) return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`
+  if (query) return `https://waze.com/ul?q=${encodeURIComponent(query)}&navigate=yes`
+  return ''
+}
+
 export function getDirectionsUrl(event, options = {}) {
   if (!event) return ''
   const rawQuery = buildEventLocationQuery(event)
@@ -107,6 +114,7 @@ export function getDirectionsUrl(event, options = {}) {
   const lng = parseFloat(event.lng)
   const hasCoords = Number.isFinite(lat) && Number.isFinite(lng)
   const app = options.app || getDirectionsAppPreference()
+  if (app === 'waze') return wazeDirectionsUrl(query || rawQuery, lat, lng, hasCoords)
   const useAppleMaps = isAppleMapsPreferred(app)
 
   if (query && !isAmbiguousDirectionsQuery(query)) {

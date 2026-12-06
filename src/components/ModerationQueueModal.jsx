@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
 
 export default function ModerationQueueModal({
   reports,
@@ -10,13 +11,14 @@ export default function ModerationQueueModal({
   resolvingReportId,
 }) {
   const { isLight } = useTheme()
+  const t = themePalette(isLight)
 
   const overlayBg = isLight ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.92)'
-  const panelBg = isLight ? '#FFFFFF' : '#0F0F0F'
-  const panelBorder = isLight ? '#E5E5E5' : '#1A1A1A'
-  const textMuted = isLight ? '#666' : '#888'
-  const btnBorder = isLight ? '#E5E5E5' : '#222'
-  const btnBg = isLight ? '#F2F2F2' : '#141414'
+  const panelBg = t.panel
+  const panelBorder = t.panelBorder
+  const textMuted = t.muted
+  const btnBorder = t.border
+  const btnBg = isLight ? t.chipBg : t.inset
 
   const pendingCount = useMemo(() => (reports || []).length, [reports])
 
@@ -62,7 +64,7 @@ export default function ModerationQueueModal({
                 fontFamily: "'Bebas Neue', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
-                color: '#FF6B35',
+                color: ACCENT,
               }}
             >
               MODERATION QUEUE
@@ -150,7 +152,7 @@ export default function ModerationQueueModal({
                             fontFamily: "'DM Sans', sans-serif",
                             fontSize: 14,
                             fontWeight: 900,
-                            color: isLight ? '#111' : '#F0F0F0',
+                            color: t.text,
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -227,7 +229,7 @@ export default function ModerationQueueModal({
                         style={{
                           background: resolvingReportId === r.id ? '#333' : '#7CFF6B',
                           border: 'none',
-                          color: '#0A0A0A',
+                          color: ON_ACCENT,
                           borderRadius: 10,
                           padding: '10px 14px',
                           cursor: resolvingReportId === r.id ? 'default' : 'pointer',

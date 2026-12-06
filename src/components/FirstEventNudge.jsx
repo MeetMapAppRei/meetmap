@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useHasPosted } from '../hooks/useHasPosted'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
+
+const dark = themePalette(false)
 
 export default function FirstEventNudge({ onPost, variant = 'mobile', bottomOffsetPx = 120 }) {
   const { hasPosted, loading } = useHasPosted()
@@ -16,18 +19,18 @@ export default function FirstEventNudge({ onPost, variant = 'mobile', bottomOffs
   const show = !loading && hasPosted === false && dismissed === false
   const shell = useMemo(() => {
     const base = {
-      background: '#111',
-      border: '1px solid #FF6B3544',
+      background: dark.card,
+      border: `1px solid ${ACCENT}44`,
       borderRadius: 12,
       padding: 12,
-      color: '#EEE',
+      color: dark.text,
       fontFamily: "'DM Sans', sans-serif",
       display: 'flex',
       alignItems: 'center',
       gap: 10,
       boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
     }
-    if (variant === 'desktop') return { ...base, boxShadow: 'none', background: '#121212' }
+    if (variant === 'desktop') return { ...base, boxShadow: 'none', background: dark.panel }
     return { ...base, maxWidth: 520, margin: '0 auto' }
   }, [variant])
 
@@ -54,8 +57,8 @@ export default function FirstEventNudge({ onPost, variant = 'mobile', bottomOffs
         <button
           onClick={onPost}
           style={{
-            background: '#FF6B35',
-            color: '#0A0A0A',
+            background: ACCENT,
+            color: ON_ACCENT,
             border: 'none',
             borderRadius: 10,
             padding: '9px 12px',
@@ -78,7 +81,7 @@ export default function FirstEventNudge({ onPost, variant = 'mobile', bottomOffs
           aria-label="Dismiss"
           style={{
             background: 'transparent',
-            color: '#AAA',
+            color: dark.secondary,
             border: 'none',
             cursor: 'pointer',
             fontSize: 18,

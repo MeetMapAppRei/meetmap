@@ -1,64 +1,74 @@
 import { useTheme } from '../lib/useTheme'
-import { getEventQuality } from '../lib/eventQuality'
-import { formatEventTime } from '../lib/formatEventTime'
 import { formatEventAddressLine, getDirectionsUrl } from '../lib/eventLocation'
 import { useDirectionsAppPreference } from '../lib/useDirectionsAppPreference'
+import { CANCELED_RED, TYPE_COLORS, themePalette } from '../lib/themePalette'
+import { formatEventWhen } from '../lib/formatEventWhen'
 
-const TYPE_COLORS = {
-  meet: '#FF6B35',
-  'car show': '#FFD700',
-  'track day': '#00D4FF',
-  cruise: '#7CFF6B',
-}
 const STATUS_META = {
   moved: { label: 'Moved', fg: '#00D4FF', bg: '#00D4FF22' },
   delayed: { label: 'Delayed', fg: '#FFD700', bg: '#FFD70022' },
-  canceled: { label: 'Canceled', fg: '#FF6060', bg: '#FF353522' },
+  canceled: { label: 'Canceled', fg: CANCELED_RED, bg: '#EF444422' },
 }
-export default function EventCard({ event, onClick, saved = false, onToggleSaved }) {
+
+const formatMilesAway = (miles) => {
+  if (!Number.isFinite(miles)) return ''
+  if (miles < 10) return `${miles.toFixed(1)} mi`
+  return `${Math.round(miles)} mi`
+}
+
+export default function EventCard({
+  event,
+  onClick,
+  saved = false,
+  onToggleSaved,
+  milesAway = null,
+}) {
   const { isLight } = useTheme()
-  const color = TYPE_COLORS[event.type] || '#FF6B35'
-  // Local day boundary to match feed filtering (avoid UTC rollover hiding "today" events).
+  const t = themePalette(isLight)
+  const color = TYPE_COLORS[event.type] || TYPE_COLORS.meet
+  const when = formatEventWhen(event)
   const now = new Date()
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
     now.getDate(),
   ).padStart(2, '0')}`
-  const isToday = event.date === today
   const isPast = event.date < today
+  const goingCount = Number(event.going_count)
+  const milesLabel = formatMilesAway(milesAway)
+  const cardBackground = event.featured
+    ? isLight
+      ? 'linear-gradient(135deg, #FFFFFF, #F6F6F6)'
+      : `linear-gradient(135deg, ${t.hover}, ${t.card})`
+    : t.card
   const posterUsername = event?.profiles?.username
   const posterAvatarUrl = event?.profiles?.avatar_url
+  const showPoster = posterUsername && !/^flyer_agent/i.test(String(posterUsername).trim())
   const directionsApp = useDirectionsAppPreference()
   const directionsUrl = getDirectionsUrl(event, { app: directionsApp })
   const statusMeta = STATUS_META[String(event.status || 'active').toLowerCase()]
-  const quality = getEventQuality(event)
 
   return (
     <div
       onClick={onClick}
       style={{
-        background: event.featured
-          ? isLight
-            ? 'linear-gradient(135deg, #FFFFFF, #F6F6F6)'
-            : 'linear-gradient(135deg, #141414, #111)'
-          : isLight
-            ? '#FFFFFF'
-            : '#111',
-        border: `1px solid ${event.featured ? (isLight ? '#FFE9DD' : '#2A1A0A') : isLight ? '#E5E5E5' : '#1A1A1A'}`,
-        borderLeft: `3px solid ${color}`,
+        background: cardBackground,
+        border: `1px solid ${event.featured ? t.radiusBorder : t.border}`,
+        borderLeft: `3px solid ${event.featured ? t.accent : color}`,
         borderRadius: 12,
         marginBottom: 10,
         overflow: 'hidden',
         cursor: 'pointer',
         opacity: isPast ? 0.55 : 1,
-        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+        transition: 'transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'translateY(-2px)'
         e.currentTarget.style.boxShadow = `0 8px 32px ${color}18`
+        if (!isLight) e.currentTarget.style.background = t.hover
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = 'translateY(0)'
         e.currentTarget.style.boxShadow = 'none'
+        e.currentTarget.style.background = cardBackground
       }}
     >
       {/* Photo strip */}
@@ -101,36 +111,20 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
             >
               {event.type}
             </span>
-            {isToday && (
-              <span
-                style={{
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: 10,
-                  fontWeight: 700,
-                  background: '#FF6B3522',
-                  color: '#FF6B35',
-                  padding: '2px 9px',
-                  borderRadius: 20,
-                  letterSpacing: 0.5,
-                }}
-              >
-                TODAY
-              </span>
-            )}
             {event.featured && (
               <span
                 style={{
                   fontFamily: "'DM Sans', sans-serif",
                   fontSize: 10,
                   fontWeight: 700,
-                  background: '#FFD70022',
-                  color: '#FFD700',
+                  background: t.accentWash,
+                  color: t.accentText,
                   padding: '2px 9px',
                   borderRadius: 20,
                   letterSpacing: 0.5,
                 }}
               >
-                ⭐ FEATURED
+                Promoted
               </span>
             )}
             {statusMeta && (
@@ -150,24 +144,6 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
                 {statusMeta.label}
               </span>
             )}
-            {quality && (
-              <span
-                style={{
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: 10,
-                  fontWeight: 700,
-                  background: quality.bg,
-                  color: quality.fg,
-                  padding: '2px 9px',
-                  borderRadius: 20,
-                  letterSpacing: 0.5,
-                  textTransform: 'uppercase',
-                }}
-                title={`${quality.label} (${quality.score}/100)`}
-              >
-                {quality.short}
-              </span>
-            )}
           </div>
           <button
             onClick={(e) => {
@@ -175,9 +151,9 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
               onToggleSaved?.(event.id)
             }}
             style={{
-              border: `1px solid ${saved ? '#FF6B35' : isLight ? '#E5E5E5' : '#2A2A2A'}`,
-              background: saved ? '#26140E' : 'transparent',
-              color: saved ? '#FF8A5C' : isLight ? '#555' : '#888',
+              border: `1px solid ${saved ? t.accent : t.chipBorder}`,
+              background: saved ? t.accentWashStrong : 'transparent',
+              color: saved ? t.accentSoft : t.muted,
               borderRadius: 999,
               padding: '2px 8px',
               fontFamily: "'DM Sans', sans-serif",
@@ -195,14 +171,15 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: 21,
             letterSpacing: 1,
-            marginBottom: posterUsername ? 2 : 4,
+            marginBottom: showPoster ? 2 : 4,
             lineHeight: 1.1,
+            color: t.text,
           }}
         >
           {event.title}
         </div>
 
-        {posterUsername && (
+        {showPoster && (
           <div
             style={{
               display: 'flex',
@@ -210,7 +187,7 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
               gap: 6,
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 12,
-              color: isLight ? '#777' : '#888',
+              color: t.muted,
               marginBottom: 4,
             }}
           >
@@ -235,8 +212,8 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
                   width: 24,
                   height: 24,
                   borderRadius: 999,
-                  background: isLight ? '#E5E5E5' : '#2A2A2A',
-                  color: isLight ? '#555' : '#AAA',
+                  background: isLight ? '#E5E5E5' : t.inset,
+                  color: isLight ? '#555' : t.secondary,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -255,31 +232,40 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
           style={{
             fontFamily: "'DM Sans', sans-serif",
             fontSize: 12,
-            color: isLight ? '#555' : '#666',
+            color: t.secondary,
             marginBottom: 4,
           }}
         >
-          📍 {formatEventAddressLine(event)}
+          {formatEventAddressLine(event)}
         </div>
 
         <div
           style={{
             fontFamily: "'DM Sans', sans-serif",
             fontSize: 12,
-            color: isLight ? '#777' : '#888',
+            color: t.muted,
             marginBottom: event.tags?.length ? 8 : 0,
           }}
         >
-          <span style={{ color: color }}> 📅 {event.date}</span>
-          {event.time && <span> · {formatEventTime(event.time)}</span>}
-          {event.host && <span style={{ color: isLight ? '#666' : '#555' }}> · {event.host}</span>}
+          {when.text && (
+            <span
+              style={{
+                color: when.isToday ? t.accent : t.text,
+                fontWeight: when.isToday ? 700 : 600,
+              }}
+            >
+              {when.text}
+            </span>
+          )}
+          {milesLabel && <span> · {milesLabel}</span>}
+          {event.host && <span> · {event.host}</span>}
         </div>
         {event.latest_update_message && (
           <div
             style={{
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 12,
-              color: isLight ? '#D1491A' : '#FF8A5C',
+              color: t.accentText,
               marginBottom: 8,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -316,6 +302,18 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {goingCount > 0 && (
+              <span
+                style={{
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: t.secondary,
+                }}
+              >
+                {goingCount} Going
+              </span>
+            )}
             <a
               href={directionsUrl}
               target="_blank"
@@ -324,8 +322,8 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
               style={{
                 fontFamily: "'DM Sans', sans-serif",
                 fontSize: 11,
-                color: isLight ? '#D1491A' : '#FF8A5C',
-                border: `1px solid ${isLight ? '#F0C3B3' : '#3A241C'}`,
+                color: t.accentText,
+                border: `1px solid ${t.radiusBorder}`,
                 borderRadius: 999,
                 padding: '3px 8px',
                 textDecoration: 'none',
@@ -337,7 +335,7 @@ export default function EventCard({ event, onClick, saved = false, onToggleSaved
               style={{
                 fontFamily: "'DM Sans', sans-serif",
                 fontSize: 12,
-                color: isLight ? '#444' : '#444',
+                color: t.secondary,
               }}
             >
               Tap to view →

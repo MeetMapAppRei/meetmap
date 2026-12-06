@@ -28,10 +28,10 @@ export const getEventQuality = (event) => {
   score += tagCount > 0 ? 10 : 0
 
   if (score >= 80) {
-    return { score, label: 'Verified Details', fg: '#7CFF6B', bg: '#7CFF6B22', short: 'VERIFIED' }
+    return { score, label: 'Verified Details', fg: '#3E6B4A', bg: '#3E6B4A18', short: 'VERIFIED' }
   }
   if (score >= 50) {
-    return { score, label: 'Good Details', fg: '#FFD700', bg: '#FFD70022', short: 'GOOD' }
+    return { score, label: 'Good Details', fg: '#8A6D3B', bg: '#A68B4B22', short: 'GOOD' }
   }
-  return { score, label: 'Needs Details', fg: '#FF6060', bg: '#FF353522', short: 'NEEDS INFO' }
+  return { score, label: 'Needs Details', fg: '#9A4030', bg: '#9A403018', short: 'NEEDS INFO' }
 }

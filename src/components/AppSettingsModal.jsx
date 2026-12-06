@@ -1,9 +1,11 @@
 import { useTheme } from '../lib/useTheme'
+import { themePalette } from '../lib/themePalette'
 import { getDefaultDirectionsApp, setDirectionsAppPreference } from '../lib/directionsAppPreference'
 import { useDirectionsAppPreference } from '../lib/useDirectionsAppPreference'
 import { BUY_DEVELOPER_COFFEE_URL, shouldShowBuyDeveloperCoffee } from '../lib/buyDeveloperCoffee'
 
-function ChoiceRow({ label, description, selected, onSelect, isLight }) {
+function ChoiceRow({ label, description, selected, onSelect, isLight, name = 'directions-app' }) {
+  const t = themePalette(isLight)
   return (
     <label
       style={{
@@ -11,16 +13,16 @@ function ChoiceRow({ label, description, selected, onSelect, isLight }) {
         alignItems: 'flex-start',
         gap: 12,
         padding: '14px 0',
-        borderBottom: `1px solid ${isLight ? '#ECECEC' : '#1E1E1E'}`,
+        borderBottom: `1px solid ${t.divider}`,
         cursor: 'pointer',
       }}
     >
       <input
         type="radio"
-        name="directions-app"
+        name={name}
         checked={selected}
         onChange={onSelect}
-        style={{ marginTop: 3, accentColor: '#FF6B35', flexShrink: 0 }}
+        style={{ marginTop: 3, accentColor: t.accent, flexShrink: 0 }}
       />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span
@@ -29,7 +31,7 @@ function ChoiceRow({ label, description, selected, onSelect, isLight }) {
             fontFamily: "'DM Sans', sans-serif",
             fontSize: 14,
             fontWeight: 700,
-            color: isLight ? '#222' : '#F0F0F0',
+            color: t.text,
           }}
         >
           {label}
@@ -42,7 +44,7 @@ function ChoiceRow({ label, description, selected, onSelect, isLight }) {
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 12,
               lineHeight: 1.45,
-              color: isLight ? '#666' : '#888',
+              color: t.muted,
             }}
           >
             {description}
@@ -53,12 +55,18 @@ function ChoiceRow({ label, description, selected, onSelect, isLight }) {
   )
 }
 
-export default function AppSettingsModal({ onClose }) {
-  const { isLight } = useTheme()
+export default function AppSettingsModal({
+  onClose,
+  alertsEnabled = false,
+  alertsUnavailable = false,
+  onAlertsClick,
+}) {
+  const { isLight, setTheme } = useTheme()
+  const t = themePalette(isLight)
   const directionsApp = useDirectionsAppPreference()
-  const sheetBg = isLight ? '#FFFFFF' : '#0F0F0F'
-  const sheetBorder = isLight ? '#E5E5E5' : '#1A1A1A'
-  const muted = isLight ? '#666' : '#888'
+  const sheetBg = t.panel
+  const sheetBorder = t.panelBorder
+  const muted = t.muted
   const defaultApp = getDefaultDirectionsApp()
   const showCoffee = shouldShowBuyDeveloperCoffee()
 
@@ -108,7 +116,7 @@ export default function AppSettingsModal({ onClose }) {
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: 28,
               letterSpacing: 1.5,
-              color: isLight ? '#111' : '#F5F5F5',
+              color: t.text,
             }}
           >
             SETTINGS
@@ -131,6 +139,77 @@ export default function AppSettingsModal({ onClose }) {
           </button>
         </div>
 
+        <div
+          style={{
+            marginBottom: 8,
+            fontFamily: "'DM Sans', sans-serif",
+            fontSize: 11,
+            letterSpacing: 1.2,
+            textTransform: 'uppercase',
+            color: t.secondary,
+            fontWeight: 700,
+          }}
+        >
+          Appearance
+        </div>
+        <ChoiceRow
+          label="Light"
+          description="Warm paper background."
+          selected={isLight}
+          onSelect={() => setTheme('light')}
+          isLight={isLight}
+          name="appearance"
+        />
+        <ChoiceRow
+          label="Dark"
+          description="Warm black background."
+          selected={!isLight}
+          onSelect={() => setTheme('dark')}
+          isLight={isLight}
+          name="appearance"
+        />
+
+        {onAlertsClick ? (
+          <button
+            type="button"
+            onClick={onAlertsClick}
+            disabled={alertsUnavailable}
+            style={{
+              width: '100%',
+              marginTop: 16,
+              background: t.inset,
+              color: t.text,
+              border: `1px solid ${t.border}`,
+              borderRadius: 10,
+              padding: 12,
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: alertsUnavailable ? 'default' : 'pointer',
+              opacity: alertsUnavailable ? 0.65 : 1,
+            }}
+          >
+            {alertsUnavailable
+              ? 'Alerts unavailable'
+              : alertsEnabled
+                ? 'Alerts are on'
+                : 'Turn on alerts'}
+          </button>
+        ) : null}
+
+        <div
+          style={{
+            margin: '22px 0 8px',
+            fontFamily: "'DM Sans', sans-serif",
+            fontSize: 11,
+            letterSpacing: 1.2,
+            textTransform: 'uppercase',
+            color: t.secondary,
+            fontWeight: 700,
+          }}
+        >
+          Directions app
+        </div>
         <p
           style={{
             margin: '0 0 8px',
@@ -142,20 +221,6 @@ export default function AppSettingsModal({ onClose }) {
         >
           Choose which app opens when you tap Directions. Your choice is saved on this device.
         </p>
-
-        <div
-          style={{
-            marginBottom: 8,
-            fontFamily: "'DM Sans', sans-serif",
-            fontSize: 11,
-            letterSpacing: 1.2,
-            textTransform: 'uppercase',
-            color: '#FF6B35',
-            fontWeight: 700,
-          }}
-        >
-          Directions app
-        </div>
 
         <ChoiceRow
           label="Apple Maps"
@@ -169,6 +234,13 @@ export default function AppSettingsModal({ onClose }) {
           description="Opens Google Maps in the browser or app."
           selected={directionsApp === 'google'}
           onSelect={() => setDirectionsAppPreference('google')}
+          isLight={isLight}
+        />
+        <ChoiceRow
+          label="Waze"
+          description="Opens Waze turn-by-turn navigation."
+          selected={directionsApp === 'waze'}
+          onSelect={() => setDirectionsAppPreference('waze')}
           isLight={isLight}
         />
 
@@ -188,7 +260,7 @@ export default function AppSettingsModal({ onClose }) {
             <div
               style={{
                 height: 1,
-                background: isLight ? '#ECECEC' : '#1E1E1E',
+                background: t.divider,
                 margin: '20px 0 16px',
               }}
             />
@@ -199,7 +271,7 @@ export default function AppSettingsModal({ onClose }) {
                 fontSize: 11,
                 letterSpacing: 1.2,
                 textTransform: 'uppercase',
-                color: '#FF6B35',
+                color: t.secondary,
                 fontWeight: 700,
               }}
             >
@@ -215,8 +287,8 @@ export default function AppSettingsModal({ onClose }) {
                 boxSizing: 'border-box',
                 textAlign: 'center',
                 textDecoration: 'none',
-                background: '#FF6B35',
-                color: '#0A0A0A',
+                background: t.accent,
+                color: t.onAccent,
                 borderRadius: 10,
                 padding: 12,
                 fontFamily: "'DM Sans', sans-serif",
@@ -246,9 +318,9 @@ export default function AppSettingsModal({ onClose }) {
           style={{
             width: '100%',
             marginTop: 20,
-            background: isLight ? '#F3F3F3' : '#1A1A1A',
-            color: isLight ? '#333' : '#DDD',
-            border: `1px solid ${isLight ? '#E0E0E0' : '#2A2A2A'}`,
+            background: t.inset,
+            color: t.text,
+            border: `1px solid ${t.border}`,
             borderRadius: 10,
             padding: 12,
             fontFamily: "'DM Sans', sans-serif",

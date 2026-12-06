@@ -30,6 +30,8 @@ import {
 import { dedupeEventsByLikelyDuplicate } from './lib/eventDedupe'
 import { ThemeProvider } from './lib/ThemeContext'
 import { useTheme } from './lib/useTheme'
+import { themePalette } from './lib/themePalette'
+import { withLocalPromotedSamples } from './lib/localPromotedSample'
 import {
   getWebNotificationPermission,
   requestWebNotificationPermission,
@@ -45,6 +47,7 @@ import {
 import AuthModal from './components/AuthModal'
 import NotificationSettingsModal from './components/NotificationSettingsModal'
 import AppSettingsModal from './components/AppSettingsModal'
+import { IconList, IconMap, IconSearch, IconSettings, IconUser, LogoMark } from './components/Icons'
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   normalizeNotificationPreferences,
@@ -268,6 +271,16 @@ const weekRangeKeysLocal = (now = new Date()) => {
   return { startKey: toDateKeyLocal(start), endKey: toDateKeyLocal(end) }
 }
 
+/** Friday–Sunday of the Monday-start week that contains `now`. */
+const weekendRangeKeysLocal = (now = new Date()) => {
+  const { startKey } = weekRangeKeysLocal(now)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startKey)) return { startKey: '', endKey: '' }
+  const [year, month, day] = startKey.split('-').map(Number)
+  const friday = new Date(year, month - 1, day + 4, 12, 0, 0, 0)
+  const sunday = new Date(year, month - 1, day + 6, 12, 0, 0, 0)
+  return { startKey: toDateKeyLocal(friday), endKey: toDateKeyLocal(sunday) }
+}
+
 const WEEKDAY_OPTIONS = [
   { value: 'all', label: 'All Week' },
   { value: '1', label: 'Monday' },
@@ -287,10 +300,21 @@ const EVENT_TYPE_OPTIONS = [
   { value: 'cruise', label: 'Cruise' },
 ]
 
-const DATE_SORT_OPTIONS = [
-  { value: 'soonest', label: 'Soonest First' },
-  { value: 'latest', label: 'Latest First' },
+const SORT_CHECK_OPTIONS = [
+  { key: 'soonest', label: 'Soonest' },
+  { key: 'nearest', label: 'Nearest' },
+  { key: 'latest', label: 'Latest' },
 ]
+
+const MILES_PER_DAY = 80
+
+function sortChecksLabel(checks) {
+  const parts = []
+  if (checks.soonest) parts.push('Soonest')
+  if (checks.latest) parts.push('Latest')
+  if (checks.nearest) parts.push('Nearest')
+  return parts.join(' + ') || 'Soonest'
+}
 
 const weekdayValueForDateKey = (dateKey) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return ''
@@ -301,10 +325,11 @@ const weekdayValueForDateKey = (dateKey) => {
 
 function AppInner() {
   const { user, loading: authLoading, passwordRecovery, clearPasswordRecovery } = useAuth()
-  const { toggleTheme, isLight } = useTheme()
-  const filterChipBg = isLight ? '#F2F2F2' : '#1A1A1A'
-  const filterChipBorder = isLight ? '#E5E5E5' : '#2A2A2A'
-  const filterChipText = isLight ? '#4A4A4A' : '#A8A8A8'
+  const { isLight } = useTheme()
+  const t = themePalette(isLight)
+  const filterChipBg = t.chipBg
+  const filterChipBorder = t.chipBorder
+  const filterChipText = t.chipText
   const canAccessImports = isImportAdminUser(user)
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -410,7 +435,8 @@ function AppInner() {
   const [mapFocusCoords, setMapFocusCoords] = useState(null)
   const [thisWeekOnly, setThisWeekOnly] = useState(false)
   const [thisWeekDay, setThisWeekDay] = useState('all')
-  const [dateSort, setDateSort] = useState('soonest')
+  const [dateQuick, setDateQuick] = useState(null)
+  const [sortChecks, setSortChecks] = useState({ soonest: true, nearest: false, latest: false })
   const [filterMenuOpen, setFilterMenuOpen] = useState(null)
   const BOTTOM_NAV_HEIGHT = 110 // Reserve space so fixed bottom nav doesn't cover map/list.
   const PLAY_STORE_PROMO_RESERVE = 132 // Extra scroll space when the Play Store promo strip is open above the nav.
@@ -872,6 +898,14 @@ function AppInner() {
     return R * c
   }
 
+  const milesAwayFor = (event) => {
+    if (!sortChecks.nearest || !nearMeCoords) return null
+    const lat = Number(event?.lat)
+    const lng = Number(event?.lng)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+    return distanceMiles(nearMeCoords.lat, nearMeCoords.lng, lat, lng)
+  }
+
   const handleToggleSaved = async (eventId) => {
     if (!eventId) return
     let shouldSave = false
@@ -1029,7 +1063,10 @@ function AppInner() {
     ? Boolean(pushToken) && !nativePushTemporarilyDisabled
     : notificationPermission === 'granted'
 
-  const baseEvents = showSavedOnly ? events.filter((e) => savedEventIds.includes(e.id)) : events
+  const listedEvents = withLocalPromotedSamples(events)
+  const baseEvents = showSavedOnly
+    ? listedEvents.filter((e) => savedEventIds.includes(e.id))
+    : listedEvents
 
   // Local day boundary: avoids "missing" events when UTC has rolled over.
   const todayKey = toDateKeyLocal(new Date())
@@ -1041,6 +1078,14 @@ function AppInner() {
   const filteredDedupedEvents = dedupeEventsByLikelyDuplicate(pastFilteredEvents)
 
   const { startKey: thisWeekStartKey, endKey: thisWeekEndKey } = weekRangeKeysLocal()
+  const { startKey: weekendStartKey, endKey: weekendEndKey } = weekendRangeKeysLocal()
+
+  const sortByStart = (list) =>
+    [...list].sort((a, b) => {
+      const aStart = eventStartMs(a) ?? Number.POSITIVE_INFINITY
+      const bStart = eventStartMs(b) ?? Number.POSITIVE_INFINITY
+      return aStart - bStart
+    })
 
   const eventsForDisplay =
     nearMeOnly && nearMeCoords
@@ -1064,26 +1109,43 @@ function AppInner() {
       : filteredDedupedEvents
 
   const eventsFilteredForWeek = thisWeekOnly
-    ? [...eventsForDisplay]
-        .filter((e) => {
+    ? sortByStart(
+        eventsForDisplay.filter((e) => {
           const k = String(e?.date || '')
           if (!k || !thisWeekStartKey || !thisWeekEndKey) return false
           if (k < thisWeekStartKey || k > thisWeekEndKey) return false
           return thisWeekDay === 'all' || weekdayValueForDateKey(k) === thisWeekDay
-        })
-        .sort((a, b) => {
-          const aStart = eventStartMs(a) ?? Number.POSITIVE_INFINITY
-          const bStart = eventStartMs(b) ?? Number.POSITIVE_INFINITY
-          return aStart - bStart
-        })
+        }),
+      )
     : eventsForDisplay
+
+  const eventsFilteredForDate =
+    dateQuick === 'tonight'
+      ? sortByStart(eventsForDisplay.filter((e) => String(e?.date || '') === todayKey))
+      : dateQuick === 'weekend'
+        ? sortByStart(
+            eventsForDisplay.filter((e) => {
+              const k = String(e?.date || '')
+              if (!k || !weekendStartKey || !weekendEndKey) return false
+              return k >= weekendStartKey && k <= weekendEndKey
+            }),
+          )
+        : eventsFilteredForWeek
 
   const eventsForCurrentView =
     view === 'mine' && user
-      ? [...eventsFilteredForWeek]
+      ? [...eventsFilteredForDate]
           .filter((e) => e?.user_id === user.id)
           .sort((a, b) => String(b?.created_at || '').localeCompare(String(a?.created_at || '')))
-      : eventsFilteredForWeek
+      : eventsFilteredForDate
+
+  const milesFromSortOrigin = (event) => {
+    if (!nearMeCoords) return Number.POSITIVE_INFINITY
+    const lat = Number(event?.lat)
+    const lng = Number(event?.lng)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return Number.POSITIVE_INFINITY
+    return distanceMiles(nearMeCoords.lat, nearMeCoords.lng, lat, lng)
+  }
 
   const sortedEventsForCurrentView =
     view === 'mine' && user
@@ -1091,7 +1153,18 @@ function AppInner() {
       : [...eventsForCurrentView].sort((a, b) => {
           const aStart = eventStartMs(a) ?? Number.POSITIVE_INFINITY
           const bStart = eventStartMs(b) ?? Number.POSITIVE_INFINITY
-          return dateSort === 'latest' ? bStart - aStart : aStart - bStart
+          const aMiles = milesFromSortOrigin(a)
+          const bMiles = milesFromSortOrigin(b)
+          if (sortChecks.nearest && (sortChecks.soonest || sortChecks.latest)) {
+            const aDays = aStart / 86400000
+            const bDays = bStart / 86400000
+            const aScore = (sortChecks.latest ? -aDays : aDays) * MILES_PER_DAY + aMiles
+            const bScore = (sortChecks.latest ? -bDays : bDays) * MILES_PER_DAY + bMiles
+            if (aScore !== bScore) return aScore - bScore
+          } else if (sortChecks.nearest && aMiles !== bMiles) {
+            return aMiles - bMiles
+          }
+          return sortChecks.latest ? bStart - aStart : aStart - bStart
         })
 
   const eventsBeforeClientFilters =
@@ -1352,6 +1425,37 @@ function AppInner() {
     } finally {
       setNearMeLoading(false)
     }
+  }
+
+  const toggleSortCheck = async (key) => {
+    if (key === 'nearest') {
+      if (sortChecks.nearest) {
+        setSortChecks((prev) => ({ ...prev, nearest: false }))
+        return
+      }
+      if (!nearMeCoords) {
+        setNearMeError('')
+        setNearMeLoading(true)
+        try {
+          const coords = await getCurrentCoords()
+          setNearMeCoords(coords)
+        } catch (err) {
+          setNearMeError(err?.message || 'Could not get location')
+          return
+        } finally {
+          setNearMeLoading(false)
+        }
+      }
+      setSortChecks((prev) => ({ ...prev, nearest: true }))
+      return
+    }
+    setSortChecks((prev) => {
+      const next = { ...prev, [key]: !prev[key] }
+      if (key === 'soonest' && next.soonest) next.latest = false
+      if (key === 'latest' && next.latest) next.soonest = false
+      if (!next.soonest && !next.latest && !next.nearest) next.soonest = true
+      return next
+    })
   }
 
   const loadPendingImports = useCallback(async () => {
@@ -1706,9 +1810,9 @@ function AppInner() {
       className="meetmap-app-shell"
       style={{
         fontFamily: "'Bebas Neue', 'Impact', sans-serif",
-        background: isLight ? '#F6F6F6' : '#0A0A0A',
+        background: t.page,
         minHeight: '100dvh',
-        color: isLight ? '#111111' : '#F0F0F0',
+        color: t.text,
         width: '100%',
         margin: 0,
         overflowX: 'hidden',
@@ -1720,11 +1824,11 @@ function AppInner() {
         @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body, #root { width: 100%; min-height: 100%; }
-        body { margin: 0; overflow-x: hidden; background: ${isLight ? '#F6F6F6' : '#0A0A0A'}; }
+        body { margin: 0; overflow-x: hidden; background: ${t.page}; }
         ::-webkit-scrollbar { width: 3px; }
-        ::-webkit-scrollbar-thumb { background: #FF6B35; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb { background: ${t.accent}; border-radius: 2px; }
         input, textarea, select { outline: none !important; }
-        input::placeholder, textarea::placeholder { color: #3A3A3A; }
+        input::placeholder, textarea::placeholder { color: ${t.placeholder}; }
         @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
         @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
         .fade-up { animation: fadeUp 0.3s ease forwards; }
@@ -1758,8 +1862,8 @@ function AppInner() {
       <div
         ref={headerRef}
         style={{
-          background: isLight ? '#F6F6F6' : '#0A0A0A',
-          borderBottom: `1px solid ${isLight ? '#E5E5E5' : '#171717'}`,
+          background: t.page,
+          borderBottom: `1px solid ${t.headerBorder}`,
           padding: isPhoneViewport
             ? 'calc(env(safe-area-inset-top) + 12px) 14px 8px'
             : 'calc(env(safe-area-inset-top) + 14px) 18px 10px',
@@ -1780,16 +1884,15 @@ function AppInner() {
           }}
         >
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <span style={{ fontSize: 20 }}>🚗</span>
-              <span style={{ fontSize: 26, letterSpacing: 4, color: '#FF6B35' }}>MEET</span>
-              <span style={{ fontSize: 26, letterSpacing: 4 }}>MAP</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <LogoMark size={28} />
+              <span style={{ fontSize: 26, letterSpacing: 3, color: t.text }}>MEET MAP</span>
             </div>
             <div
               style={{
                 fontFamily: "'DM Sans', sans-serif",
                 fontSize: 10,
-                color: '#444',
+                color: t.secondary,
                 letterSpacing: 1,
                 marginTop: -1,
                 display: 'flex',
@@ -1805,7 +1908,7 @@ function AppInner() {
                   width: 5,
                   height: 5,
                   borderRadius: '50%',
-                  background: '#FF6B35',
+                  background: t.secondary,
                   marginRight: 5,
                 }}
               />
@@ -1847,8 +1950,8 @@ function AppInner() {
           >
             {user ? (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#555' }}>
-                  👤 {user.user_metadata?.username || user.email?.split('@')[0]}
+                <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: t.muted }}>
+                  {user.user_metadata?.username || user.email?.split('@')[0]}
                 </div>
                 <button
                   onClick={signOut}
@@ -1857,7 +1960,7 @@ function AppInner() {
                     border: '1px solid #222',
                     borderRadius: 6,
                     padding: '5px 8px',
-                    color: '#555',
+                    color: t.muted,
                     fontFamily: "'DM Sans', sans-serif",
                     fontSize: 11,
                     cursor: 'pointer',
@@ -1871,10 +1974,10 @@ function AppInner() {
                 onClick={() => openAuth()}
                 style={{
                   background: 'none',
-                  border: '1px solid #FF6B3555',
+                  border: `1px solid ${t.accent}55`,
                   borderRadius: 8,
                   padding: '7px 10px',
-                  color: '#FF6B35',
+                  color: t.accent,
                   fontFamily: "'Bebas Neue', sans-serif",
                   fontSize: 14,
                   letterSpacing: 1.2,
@@ -1887,71 +1990,32 @@ function AppInner() {
             <button
               type="button"
               onClick={() => setShowAppSettings(true)}
+              aria-label="Settings"
               style={{
                 background: 'none',
-                border: `1px solid ${isLight ? '#E5E5E5' : '#222'}`,
+                border: `1px solid ${t.iconBorder}`,
                 borderRadius: 8,
-                padding: '7px 9px',
-                color: isLight ? '#444' : '#555',
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: 11,
+                width: 36,
+                height: 36,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: t.iconText,
                 cursor: 'pointer',
-                fontWeight: 700,
               }}
-              title="App settings"
+              title="Settings"
             >
-              Settings
-            </button>
-            <button
-              onClick={toggleTheme}
-              style={{
-                background: 'none',
-                border: `1px solid ${isLight ? '#E5E5E5' : '#222'}`,
-                borderRadius: 8,
-                padding: '7px 9px',
-                color: isLight ? '#444' : '#555',
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: 11,
-                cursor: 'pointer',
-                fontWeight: 700,
-              }}
-            >
-              {isLight ? 'LIGHT' : 'DARK'}
-            </button>
-            <button
-              type="button"
-              onClick={handleAlertsClick}
-              style={{
-                background: 'none',
-                border: `1px solid ${alertsEnabled ? '#FF6B35' : isLight ? '#E5E5E5' : '#222'}`,
-                borderRadius: 8,
-                padding: '7px 9px',
-                color: alertsEnabled ? '#FF8A5C' : isLight ? '#444' : '#555',
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: 11,
-                cursor: 'pointer',
-                opacity: nativePushTemporarilyDisabled ? 0.65 : 1,
-                fontWeight: 700,
-              }}
-              title={
-                nativePushTemporarilyDisabled
-                  ? 'Alerts unavailable in this build (env flag). Tap for details.'
-                  : alertsEnabled
-                    ? 'Customize alert settings'
-                    : 'Enable reminders for saved events'
-              }
-            >
-              {alertsEnabled ? 'Alerts On' : 'Alerts'}
+              <IconSettings size={18} />
             </button>
             {canAccessImports && (
               <button
                 onClick={() => setShowImportQueue(true)}
                 style={{
                   background: 'none',
-                  border: `1px solid ${isLight ? '#E5E5E5' : '#222'}`,
+                  border: `1px solid ${t.iconBorder}`,
                   borderRadius: 8,
                   padding: '7px 9px',
-                  color: isLight ? '#444' : '#555',
+                  color: t.iconText,
                   fontFamily: "'DM Sans', sans-serif",
                   fontSize: 11,
                   cursor: 'pointer',
@@ -1968,10 +2032,10 @@ function AppInner() {
                 onClick={() => setShowAutoImportReview(true)}
                 style={{
                   background: 'none',
-                  border: `1px solid ${isLight ? '#E5E5E5' : '#222'}`,
+                  border: `1px solid ${t.iconBorder}`,
                   borderRadius: 8,
                   padding: '7px 9px',
-                  color: isLight ? '#444' : '#555',
+                  color: t.iconText,
                   fontFamily: "'DM Sans', sans-serif",
                   fontSize: 11,
                   cursor: 'pointer',
@@ -1988,10 +2052,10 @@ function AppInner() {
                 onClick={() => setShowModerationQueue(true)}
                 style={{
                   background: 'none',
-                  border: `1px solid ${isLight ? '#E5E5E5' : '#222'}`,
+                  border: `1px solid ${t.iconBorder}`,
                   borderRadius: 8,
                   padding: '7px 9px',
-                  color: isLight ? '#444' : '#555',
+                  color: t.iconText,
                   fontFamily: "'DM Sans', sans-serif",
                   fontSize: 11,
                   cursor: 'pointer',
@@ -2006,8 +2070,8 @@ function AppInner() {
             <button
               onClick={() => (user ? setShowPost(true) : openAuth())}
               style={{
-                background: '#FF6B35',
-                color: '#0A0A0A',
+                background: t.accent,
+                color: t.onAccent,
                 border: 'none',
                 borderRadius: 8,
                 padding: '8px 10px',
@@ -2030,11 +2094,12 @@ function AppInner() {
               left: 11,
               top: '50%',
               transform: 'translateY(-50%)',
-              fontSize: 13,
+              color: t.muted,
+              display: 'inline-flex',
               pointerEvents: 'none',
             }}
           >
-            🔍
+            <IconSearch size={15} />
           </span>
           <input
             value={searchQuery}
@@ -2042,11 +2107,11 @@ function AppInner() {
             placeholder="Search name, city, address, venue, tags..."
             style={{
               width: '100%',
-              background: isLight ? '#FFFFFF' : '#111',
-              border: `1px solid ${isLight ? '#E5E5E5' : '#1A1A1A'}`,
+              background: t.card,
+              border: `1px solid ${t.border}`,
               borderRadius: 8,
               padding: '9px 12px 9px 33px',
-              color: isLight ? '#222' : '#F0F0F0',
+              color: t.text,
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 13,
             }}
@@ -2074,13 +2139,14 @@ function AppInner() {
               setNearMeRadiusOpen(false)
               setThisWeekOnly(false)
               setThisWeekDay('all')
+              setDateQuick(null)
               setFilterMenuOpen(null)
             }}
             style={{
-              background: filterType === 'all' ? '#FF6B35' : filterChipBg,
-              color: filterType === 'all' ? '#0A0A0A' : filterChipText,
+              background: filterType === 'all' ? t.accent : filterChipBg,
+              color: filterType === 'all' ? t.onAccent : filterChipText,
               border: '1px solid',
-              borderColor: filterType === 'all' ? '#FF6B35' : filterChipBorder,
+              borderColor: filterType === 'all' ? t.accent : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
               fontFamily: "'DM Sans', sans-serif",
@@ -2106,10 +2172,10 @@ function AppInner() {
               }}
               disabled={nearMeLoading}
               style={{
-                background: nearMeOnly ? (isLight ? '#FFF3ED' : '#222') : filterChipBg,
-                color: nearMeOnly ? (isLight ? '#D1491A' : '#aaa') : filterChipText,
+                background: nearMeOnly ? t.accentWash : filterChipBg,
+                color: nearMeOnly ? t.accentText : filterChipText,
                 border: '1px solid',
-                borderColor: nearMeOnly ? '#FF6B35' : filterChipBorder,
+                borderColor: nearMeOnly ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
                 fontFamily: "'DM Sans', sans-serif",
@@ -2126,6 +2192,59 @@ function AppInner() {
             </button>
           </div>
 
+          <button
+            type="button"
+            onClick={() => {
+              setFilterMenuOpen(null)
+              setThisWeekOnly(false)
+              setThisWeekDay('all')
+              setDateQuick((current) => (current === 'tonight' ? null : 'tonight'))
+            }}
+            style={{
+              background: dateQuick === 'tonight' ? t.accentWash : filterChipBg,
+              color: dateQuick === 'tonight' ? t.accentText : filterChipText,
+              border: '1px solid',
+              borderColor: dateQuick === 'tonight' ? t.accent : filterChipBorder,
+              borderRadius: 20,
+              padding: '5px 13px',
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+              textTransform: 'uppercase',
+              letterSpacing: 0.5,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {dateQuick === 'tonight' ? '✓ Tonight' : 'Tonight'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterMenuOpen(null)
+              setThisWeekOnly(false)
+              setThisWeekDay('all')
+              setDateQuick((current) => (current === 'weekend' ? null : 'weekend'))
+            }}
+            style={{
+              background: dateQuick === 'weekend' ? t.accentWash : filterChipBg,
+              color: dateQuick === 'weekend' ? t.accentText : filterChipText,
+              border: '1px solid',
+              borderColor: dateQuick === 'weekend' ? t.accent : filterChipBorder,
+              borderRadius: 20,
+              padding: '5px 13px',
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+              textTransform: 'uppercase',
+              letterSpacing: 0.5,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {dateQuick === 'weekend' ? '✓ This Weekend' : 'This Weekend'}
+          </button>
+
           {/* This Week */}
           <div style={{ position: 'relative', flex: '0 0 auto' }}>
             <button
@@ -2133,10 +2252,10 @@ function AppInner() {
                 setFilterMenuOpen((v) => (v === 'week' ? null : 'week'))
               }}
               style={{
-                background: thisWeekOnly ? (isLight ? '#FFF3ED' : '#222') : filterChipBg,
-                color: thisWeekOnly ? (isLight ? '#D1491A' : '#aaa') : filterChipText,
+                background: thisWeekOnly ? t.accentWash : filterChipBg,
+                color: thisWeekOnly ? t.accentText : filterChipText,
                 border: '1px solid',
-                borderColor: thisWeekOnly ? '#FF6B35' : filterChipBorder,
+                borderColor: thisWeekOnly ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
                 fontFamily: "'DM Sans', sans-serif",
@@ -2165,7 +2284,7 @@ function AppInner() {
                   left: 0,
                   zIndex: 600,
                   minWidth: 150,
-                  background: isLight ? '#FFFFFF' : '#111',
+                  background: t.menu,
                   border: `1px solid ${filterChipBorder}`,
                   borderRadius: 12,
                   padding: 6,
@@ -2179,6 +2298,7 @@ function AppInner() {
                     onClick={() => {
                       setThisWeekOnly(true)
                       setThisWeekDay(day.value)
+                      setDateQuick(null)
                       setFilterMenuOpen(null)
                     }}
                     style={{
@@ -2189,12 +2309,8 @@ function AppInner() {
                       borderRadius: 8,
                       padding: '8px 10px',
                       background:
-                        thisWeekOnly && thisWeekDay === day.value
-                          ? isLight
-                            ? '#FFF3ED'
-                            : '#24140E'
-                          : 'transparent',
-                      color: isLight ? '#222' : '#EDEDED',
+                        thisWeekOnly && thisWeekDay === day.value ? t.selectedMenu : 'transparent',
+                      color: t.menuText,
                       fontFamily: "'DM Sans', sans-serif",
                       fontSize: 12,
                       fontWeight: thisWeekOnly && thisWeekDay === day.value ? 700 : 500,
@@ -2221,7 +2337,7 @@ function AppInner() {
                       marginTop: 4,
                       padding: '8px 10px',
                       background: 'transparent',
-                      color: isLight ? '#777' : '#888',
+                      color: t.muted,
                       fontFamily: "'DM Sans', sans-serif",
                       fontSize: 12,
                       cursor: 'pointer',
@@ -2241,10 +2357,10 @@ function AppInner() {
                 setFilterMenuOpen((v) => (v === 'type' ? null : 'type'))
               }}
               style={{
-                background: filterType !== 'all' ? '#FF6B35' : filterChipBg,
-                color: filterType !== 'all' ? '#0A0A0A' : filterChipText,
+                background: filterType !== 'all' ? t.accent : filterChipBg,
+                color: filterType !== 'all' ? t.onAccent : filterChipText,
                 border: '1px solid',
-                borderColor: filterType !== 'all' ? '#FF6B35' : filterChipBorder,
+                borderColor: filterType !== 'all' ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
                 fontFamily: "'DM Sans', sans-serif",
@@ -2266,7 +2382,7 @@ function AppInner() {
                   left: 0,
                   zIndex: 600,
                   minWidth: 150,
-                  background: isLight ? '#FFFFFF' : '#111',
+                  background: t.menu,
                   border: `1px solid ${filterChipBorder}`,
                   borderRadius: 12,
                   padding: 6,
@@ -2288,13 +2404,8 @@ function AppInner() {
                       border: 'none',
                       borderRadius: 8,
                       padding: '8px 10px',
-                      background:
-                        filterType === type.value
-                          ? isLight
-                            ? '#FFF3ED'
-                            : '#24140E'
-                          : 'transparent',
-                      color: isLight ? '#222' : '#EDEDED',
+                      background: filterType === type.value ? t.selectedMenu : 'transparent',
+                      color: t.menuText,
                       fontFamily: "'DM Sans', sans-serif",
                       fontSize: 12,
                       fontWeight: filterType === type.value ? 700 : 500,
@@ -2308,40 +2419,94 @@ function AppInner() {
             )}
           </div>
 
-          <select
-            value={dateSort}
-            onChange={(e) => setDateSort(e.target.value)}
-            aria-label="Sort events by date"
-            title="Sort events by date"
-            style={{
-              background: filterChipBg,
-              color: filterChipText,
-              border: `1px solid ${filterChipBorder}`,
-              borderRadius: 20,
-              padding: '5px 28px 5px 11px',
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: 'pointer',
-              textTransform: 'uppercase',
-              letterSpacing: 0.5,
-            }}
-          >
-            {DATE_SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div style={{ position: 'relative', flex: '0 0 auto' }}>
+            <button
+              type="button"
+              onClick={() => setFilterMenuOpen((v) => (v === 'sort' ? null : 'sort'))}
+              aria-expanded={filterMenuOpen === 'sort'}
+              aria-label="Sort events"
+              title="Check Soonest and Nearest together to rank by both"
+              style={{
+                background: sortChecks.nearest || sortChecks.latest ? t.accentWash : filterChipBg,
+                color: sortChecks.nearest || sortChecks.latest ? t.accentText : filterChipText,
+                border: '1px solid',
+                borderColor: sortChecks.nearest || sortChecks.latest ? t.accent : filterChipBorder,
+                borderRadius: 20,
+                padding: '5px 13px',
+                fontFamily: "'DM Sans', sans-serif",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+                textTransform: 'uppercase',
+                letterSpacing: 0.5,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {sortChecksLabel(sortChecks)} ▾
+            </button>
+            {filterMenuOpen === 'sort' && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  left: 0,
+                  zIndex: 30,
+                  minWidth: 210,
+                  background: t.menu,
+                  border: `1px solid ${filterChipBorder}`,
+                  borderRadius: 12,
+                  padding: '8px 8px 10px',
+                  boxShadow: `0 12px 32px ${isLight ? '#00000018' : '#00000066'}`,
+                }}
+              >
+                {SORT_CHECK_OPTIONS.map((option) => (
+                  <label
+                    key={option.key}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '7px 8px',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      fontFamily: "'DM Sans', sans-serif",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: t.menuText,
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(sortChecks[option.key])}
+                      onChange={() => toggleSortCheck(option.key)}
+                      style={{ accentColor: t.accent }}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+                <div
+                  style={{
+                    padding: '6px 8px 2px',
+                    fontFamily: "'DM Sans', sans-serif",
+                    fontSize: 11,
+                    lineHeight: 1.4,
+                    color: t.muted,
+                  }}
+                >
+                  Check Soonest and Nearest together. Closer and sooner events rise.
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Past events toggle */}
           <button
             onClick={() => setShowPast((p) => !p)}
             style={{
-              background: showPast ? '#333' : filterChipBg,
-              color: showPast ? '#aaa' : '#444',
+              background: showPast ? t.inset : filterChipBg,
+              color: showPast ? t.text : t.iconText,
               border: '1px solid',
-              borderColor: showPast ? '#444' : filterChipBorder,
+              borderColor: showPast ? t.border : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
               fontFamily: "'DM Sans', sans-serif",
@@ -2355,10 +2520,10 @@ function AppInner() {
           <button
             onClick={() => setShowSavedOnly((p) => !p)}
             style={{
-              background: showSavedOnly ? '#26140E' : filterChipBg,
-              color: showSavedOnly ? '#FF8A5C' : '#444',
+              background: showSavedOnly ? t.accentWashStrong : filterChipBg,
+              color: showSavedOnly ? t.accentSoft : t.iconText,
               border: '1px solid',
-              borderColor: showSavedOnly ? '#FF6B35' : filterChipBorder,
+              borderColor: showSavedOnly ? t.accent : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
               fontFamily: "'DM Sans', sans-serif",
@@ -2382,9 +2547,9 @@ function AppInner() {
               marginLeft: 92,
               padding: '8px 11px',
               borderRadius: 16,
-              border: '1px solid #FF6B35',
-              background: isLight ? '#FFF3ED' : '#20140F',
-              color: isLight ? '#D1491A' : '#FF8A5C',
+              border: `1px solid ${t.accent}`,
+              background: t.accentWashStrong,
+              color: t.accentText,
               boxShadow: `0 8px 22px ${isLight ? '#00000012' : '#00000055'}`,
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 12,
@@ -2406,7 +2571,7 @@ function AppInner() {
               style={{
                 flex: 1,
                 minWidth: 0,
-                accentColor: '#FF6B35',
+                accentColor: t.accent,
                 cursor: 'pointer',
               }}
             />
@@ -2419,9 +2584,9 @@ function AppInner() {
                 width: 24,
                 height: 24,
                 borderRadius: '50%',
-                border: `1px solid ${isLight ? '#F0C3B3' : '#3A241C'}`,
-                background: isLight ? '#FFFFFF' : '#24140E',
-                color: isLight ? '#D1491A' : '#FF8A5C',
+                border: `1px solid ${t.radiusBorder}`,
+                background: t.radiusPanel,
+                color: t.accentText,
                 fontFamily: "'DM Sans', sans-serif",
                 fontSize: 14,
                 fontWeight: 900,
@@ -2484,20 +2649,18 @@ function AppInner() {
           }}
         >
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '60px 0', color: '#333' }}>
-              <div style={{ fontSize: 36, marginBottom: 10 }}>⚙️</div>
+            <div style={{ textAlign: 'center', padding: '60px 0', color: t.muted }}>
               <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13 }}>
                 Loading events...
               </div>
             </div>
           ) : loadError ? (
             <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>⚠️</div>
               <div
                 style={{
                   fontFamily: "'Bebas Neue', sans-serif",
                   fontSize: 22,
-                  color: '#FF6B35',
+                  color: t.accent,
                   letterSpacing: 1,
                   marginBottom: 8,
                 }}
@@ -2508,7 +2671,7 @@ function AppInner() {
                 style={{
                   fontFamily: "'DM Sans', sans-serif",
                   fontSize: 13,
-                  color: '#555',
+                  color: t.muted,
                   marginBottom: 12,
                 }}
               >
@@ -2534,8 +2697,8 @@ function AppInner() {
                   loadEvents()
                 }}
                 style={{
-                  background: '#FF6B35',
-                  color: '#0A0A0A',
+                  background: t.accent,
+                  color: t.onAccent,
                   border: 'none',
                   borderRadius: 8,
                   padding: '10px 24px',
@@ -2549,8 +2712,7 @@ function AppInner() {
               </button>
             </div>
           ) : sortedEventsForCurrentView.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px 20px', color: '#333' }}>
-              <div style={{ fontSize: 48, marginBottom: 12 }}>🚗</div>
+            <div style={{ textAlign: 'center', padding: '60px 20px', color: t.text }}>
               <div style={{ fontSize: 22, letterSpacing: 1, marginBottom: 6 }}>
                 {eventsHiddenByClientFilters > 0
                   ? 'NO MATCHING EVENTS'
@@ -2558,18 +2720,24 @@ function AppInner() {
                     ? 'NO POSTS YET'
                     : 'NO EVENTS YET'}
               </div>
-              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: '#444' }}>
+              <div
+                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: t.secondary }}
+              >
                 {eventsHiddenByClientFilters > 0 ? (
                   <>
                     {eventsHiddenByClientFilters} event
                     {eventsHiddenByClientFilters === 1 ? '' : 's'} matched your search but{' '}
                     {eventsHiddenByClientFilters === 1 ? 'is' : 'are'} hidden by active filters.
+                    {dateQuick === 'tonight' ? ' Turn off Tonight' : ''}
+                    {dateQuick === 'weekend' ? ' Turn off This Weekend' : ''}
                     {thisWeekOnly ? ' Turn off This Week' : ''}
-                    {thisWeekOnly && nearMeOnly ? ' and' : ''}
+                    {(dateQuick || thisWeekOnly) && nearMeOnly ? ' and' : ''}
                     {nearMeOnly ? ' Near Me' : ''}
-                    {(thisWeekOnly || nearMeOnly) && showSavedOnly ? ' and' : ''}
+                    {(dateQuick || thisWeekOnly || nearMeOnly) && showSavedOnly ? ' and' : ''}
                     {showSavedOnly ? ' Saved' : ''}
-                    {thisWeekOnly || nearMeOnly || showSavedOnly ? ' to see them.' : '.'}
+                    {dateQuick || thisWeekOnly || nearMeOnly || showSavedOnly
+                      ? ' to see them.'
+                      : '.'}
                   </>
                 ) : view === 'mine' ? (
                   'Your posted meets will show up here.'
@@ -2589,12 +2757,12 @@ function AppInner() {
                       style={{
                         fontFamily: "'DM Sans', sans-serif",
                         fontSize: 11,
-                        color: '#FF6B35',
+                        color: t.accent,
                         letterSpacing: 2,
                         marginBottom: 8,
                       }}
                     >
-                      ⭐ FEATURED
+                      PROMOTED
                     </div>
                     {sortedEventsForCurrentView
                       .filter((e) => e.featured)
@@ -2602,6 +2770,7 @@ function AppInner() {
                         <EventCard
                           key={e.id}
                           event={e}
+                          milesAway={milesAwayFor(e)}
                           saved={savedEventIds.includes(e.id)}
                           onToggleSaved={handleToggleSaved}
                           onClick={() => setSelectedEvent(e)}
@@ -2611,7 +2780,7 @@ function AppInner() {
                       style={{
                         fontFamily: "'DM Sans', sans-serif",
                         fontSize: 11,
-                        color: '#444',
+                        color: t.secondary,
                         letterSpacing: 2,
                         marginBottom: 8,
                         marginTop: 14,
@@ -2631,6 +2800,7 @@ function AppInner() {
                   <EventCard
                     key={e.id}
                     event={e}
+                    milesAway={milesAwayFor(e)}
                     saved={savedEventIds.includes(e.id)}
                     onToggleSaved={handleToggleSaved}
                     onClick={() => setSelectedEvent(e)}
@@ -2652,8 +2822,8 @@ function AppInner() {
           transform: 'none',
           width: '100%',
           maxWidth: 'none',
-          background: isLight ? '#F6F6F6' : '#0A0A0A',
-          borderTop: `1px solid ${isLight ? '#E5E5E5' : '#171717'}`,
+          background: t.page,
+          borderTop: `1px solid ${t.headerBorder}`,
           display: 'flex',
           justifyContent: 'space-around',
           padding:
@@ -2662,9 +2832,9 @@ function AppInner() {
         }}
       >
         {[
-          { id: 'list', icon: '☰', label: 'LIST' },
-          { id: 'map', icon: '🗺', label: 'MAP' },
-          ...(user ? [{ id: 'mine', icon: '👤', label: 'MY POSTS' }] : []),
+          { id: 'list', icon: <IconList size={20} />, label: 'LIST' },
+          { id: 'map', icon: <IconMap size={20} />, label: 'MAP' },
+          ...(user ? [{ id: 'mine', icon: <IconUser size={20} />, label: 'MY POSTS' }] : []),
         ].map((nav) => (
           <button
             key={nav.id}
@@ -2672,7 +2842,7 @@ function AppInner() {
             style={{
               background: 'none',
               border: 'none',
-              color: view === nav.id ? '#FF6B35' : '#3A3A3A',
+              color: view === nav.id ? t.accent : t.navIdle,
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
@@ -2680,7 +2850,7 @@ function AppInner() {
               gap: 2,
             }}
           >
-            <span style={{ fontSize: 22 }}>{nav.icon}</span>
+            <span style={{ display: 'inline-flex', lineHeight: 0 }}>{nav.icon}</span>
             <span
               style={{
                 fontFamily: "'DM Sans', sans-serif",
@@ -2697,7 +2867,17 @@ function AppInner() {
 
       {/* ── MODALS ── */}
       {showAuth && <AuthModal initialMode={authInitialMode} onClose={closeAuth} />}
-      {showAppSettings && <AppSettingsModal onClose={() => setShowAppSettings(false)} />}
+      {showAppSettings && (
+        <AppSettingsModal
+          onClose={() => setShowAppSettings(false)}
+          alertsEnabled={alertsEnabled}
+          alertsUnavailable={nativePushTemporarilyDisabled}
+          onAlertsClick={async () => {
+            setShowAppSettings(false)
+            await handleAlertsClick()
+          }}
+        />
+      )}
 
       {showNotificationSettings && (
         <NotificationSettingsModal

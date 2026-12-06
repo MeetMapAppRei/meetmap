@@ -1,6 +1,8 @@
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
 
 function ToggleRow({ label, description, checked, disabled, onChange, isLight }) {
+  const t = themePalette(isLight)
   return (
     <label
       style={{
@@ -9,7 +11,7 @@ function ToggleRow({ label, description, checked, disabled, onChange, isLight })
         justifyContent: 'space-between',
         gap: 14,
         padding: '14px 0',
-        borderBottom: `1px solid ${isLight ? '#ECECEC' : '#1E1E1E'}`,
+        borderBottom: `1px solid ${t.divider}`,
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.55 : 1,
       }}
@@ -21,7 +23,7 @@ function ToggleRow({ label, description, checked, disabled, onChange, isLight })
             fontFamily: "'DM Sans', sans-serif",
             fontSize: 14,
             fontWeight: 700,
-            color: isLight ? '#222' : '#F0F0F0',
+            color: t.text,
           }}
         >
           {label}
@@ -34,7 +36,7 @@ function ToggleRow({ label, description, checked, disabled, onChange, isLight })
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 12,
               lineHeight: 1.45,
-              color: isLight ? '#666' : '#888',
+              color: t.muted,
             }}
           >
             {description}
@@ -50,7 +52,7 @@ function ToggleRow({ label, description, checked, disabled, onChange, isLight })
           width: 18,
           height: 18,
           marginTop: 2,
-          accentColor: '#FF6B35',
+          accentColor: ACCENT,
           flexShrink: 0,
         }}
       />
@@ -69,9 +71,10 @@ export default function NotificationSettingsModal({
   onRequestLogin,
 }) {
   const { isLight } = useTheme()
-  const sheetBg = isLight ? '#FFFFFF' : '#0F0F0F'
-  const sheetBorder = isLight ? '#E5E5E5' : '#1A1A1A'
-  const muted = isLight ? '#666' : '#888'
+  const t = themePalette(isLight)
+  const sheetBg = t.panel
+  const sheetBorder = t.panelBorder
+  const muted = t.muted
 
   return (
     <div
@@ -119,7 +122,7 @@ export default function NotificationSettingsModal({
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: 28,
               letterSpacing: 1.5,
-              color: isLight ? '#111' : '#F5F5F5',
+              color: t.text,
             }}
           >
             ALERT SETTINGS
@@ -162,8 +165,8 @@ export default function NotificationSettingsModal({
             onClick={onRequestEnable}
             style={{
               width: '100%',
-              background: '#FF6B35',
-              color: '#0A0A0A',
+              background: ACCENT,
+              color: ON_ACCENT,
               border: 'none',
               borderRadius: 10,
               padding: 14,
@@ -184,11 +187,11 @@ export default function NotificationSettingsModal({
               margin: '0 0 12px',
               padding: '10px 12px',
               borderRadius: 8,
-              background: isLight ? '#FFF4EE' : '#1A120E',
-              border: `1px solid ${isLight ? '#FFD4C0' : '#3A2218'}`,
+              background: t.accentWashStrong,
+              border: `1px solid ${t.radiusBorder}`,
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 12,
-              color: isLight ? '#8A3D1A' : '#FFAB7A',
+              color: t.accentText,
             }}
           >
             Log in to save these settings.{' '}
@@ -199,7 +202,7 @@ export default function NotificationSettingsModal({
                 background: 'none',
                 border: 'none',
                 padding: 0,
-                color: '#FF6B35',
+                color: ACCENT,
                 fontWeight: 700,
                 cursor: 'pointer',
                 textDecoration: 'underline',
@@ -257,9 +260,9 @@ export default function NotificationSettingsModal({
           style={{
             width: '100%',
             marginTop: 20,
-            background: isLight ? '#F3F3F3' : '#1A1A1A',
-            color: isLight ? '#333' : '#DDD',
-            border: `1px solid ${isLight ? '#E0E0E0' : '#2A2A2A'}`,
+            background: t.inset,
+            color: t.text,
+            border: `1px solid ${t.border}`,
             borderRadius: 10,
             padding: 12,
             fontFamily: "'DM Sans', sans-serif",

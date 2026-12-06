@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
 import { createEventReport } from '../lib/supabase'
 
 const REASONS = [
@@ -12,6 +13,7 @@ const REASONS = [
 
 export default function ReportEventModal({ event, user, onAuthNeeded, onClose, onReported }) {
   const { isLight } = useTheme()
+  const t = themePalette(isLight)
 
   const [reason, setReason] = useState(REASONS[0]?.value || 'spam_or_scam')
   const [details, setDetails] = useState('')
@@ -20,12 +22,12 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
   const [success, setSuccess] = useState(false)
 
   const overlayBg = isLight ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.92)'
-  const panelBg = isLight ? '#FFFFFF' : '#0F0F0F'
-  const panelBorder = isLight ? '#E5E5E5' : '#1A1A1A'
-  const textMuted = isLight ? '#666' : '#888'
-  const inputBg = isLight ? '#FFFFFF' : '#141414'
-  const inputBorder = isLight ? '#E5E5E5' : '#222'
-  const inputText = isLight ? '#111111' : '#F0F0F0'
+  const panelBg = t.panel
+  const panelBorder = t.panelBorder
+  const textMuted = t.muted
+  const inputBg = t.input
+  const inputBorder = t.inputBorder
+  const inputText = t.text
 
   const handleSubmit = async () => {
     setError('')
@@ -95,7 +97,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
                 fontFamily: "'Bebas Neue', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
-                color: '#FF6B35',
+                color: ACCENT,
               }}
             >
               REPORT EVENT
@@ -237,9 +239,9 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
               onClick={handleSubmit}
               disabled={submitting || success}
               style={{
-                background: '#FF6B35',
+                background: ACCENT,
                 border: 'none',
-                color: '#0A0A0A',
+                color: ON_ACCENT,
                 borderRadius: 10,
                 padding: '10px 16px',
                 cursor: submitting || success ? 'default' : 'pointer',

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, themePalette } from '../lib/themePalette'
 
 const STATUS_LABELS = {
   posted: 'Posted',
@@ -43,6 +44,7 @@ export default function AutoImportReviewModal({
   onClose,
 }) {
   const { isLight } = useTheme()
+  const t = themePalette(isLight)
 
   const stats = useMemo(() => {
     const rows = candidates || []
@@ -55,12 +57,12 @@ export default function AutoImportReviewModal({
   }, [candidates])
 
   const overlayBg = isLight ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.92)'
-  const panelBg = isLight ? '#FFFFFF' : '#0F0F0F'
-  const panelBorder = isLight ? '#E5E5E5' : '#1A1A1A'
-  const text = isLight ? '#111111' : '#F0F0F0'
-  const textMuted = isLight ? '#666' : '#888'
-  const cardBg = isLight ? '#F7F7F7' : '#141414'
-  const cardBorder = isLight ? '#E5E5E5' : '#222'
+  const panelBg = t.panel
+  const panelBorder = t.panelBorder
+  const text = t.text
+  const textMuted = t.muted
+  const cardBg = t.sunken
+  const cardBorder = t.border
 
   return (
     <div
@@ -105,7 +107,7 @@ export default function AutoImportReviewModal({
                 fontFamily: "'Bebas Neue', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
-                color: '#FF6B35',
+                color: ACCENT,
               }}
             >
               DAILY AUTO IMPORTS
@@ -321,7 +323,7 @@ export default function AutoImportReviewModal({
                             href={candidate.source_url}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: '#FF6B35' }}
+                            style={{ color: ACCENT }}
                           >
                             Source
                           </a>
@@ -331,7 +333,7 @@ export default function AutoImportReviewModal({
                             href={`/?event=${encodeURIComponent(event.id)}`}
                             target="_blank"
                             rel="noreferrer"
-                            style={{ color: '#FF6B35' }}
+                            style={{ color: ACCENT }}
                           >
                             Event
                           </a>

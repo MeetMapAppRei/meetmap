@@ -1,6 +1,6 @@
 const STORAGE_KEY = 'meetmap:directions-app'
 
-/** @typedef {'apple' | 'google'} DirectionsApp */
+/** @typedef {'apple' | 'google' | 'waze'} DirectionsApp */
 
 const listeners = new Set()
 
@@ -31,14 +31,14 @@ export function getDirectionsAppPreference() {
     const raw = String(window.localStorage.getItem(STORAGE_KEY) || '')
       .trim()
       .toLowerCase()
-    if (raw === 'apple' || raw === 'google') return raw
+    if (raw === 'apple' || raw === 'google' || raw === 'waze') return raw
   } catch {}
   return getDefaultDirectionsApp()
 }
 
 /** @param {DirectionsApp} app */
 export function setDirectionsAppPreference(app) {
-  const next = app === 'apple' ? 'apple' : 'google'
+  const next = app === 'apple' || app === 'waze' ? app : 'google'
   try {
     window.localStorage.setItem(STORAGE_KEY, next)
   } catch {}

@@ -8,6 +8,9 @@ import {
 } from '../lib/supabase'
 import { useAuth } from '../lib/useAuth'
 import { useTheme } from '../lib/useTheme'
+import { ACCENT, ON_ACCENT, themePalette } from '../lib/themePalette'
+
+const dark = themePalette(false)
 import { apiUrl, apiUrlCandidates } from '../lib/apiOrigin'
 import { geocodeAddress, humanizeFetchError } from '../lib/geocode'
 import { buildEventLocationQuery, buildGeocodeQuery } from '../lib/eventLocation'
@@ -188,9 +191,9 @@ const S = {
   sheet: {
     width: '100%',
     maxWidth: 480,
-    background: '#0F0F0F',
+    background: dark.panel,
     borderRadius: '20px 20px 0 0',
-    border: '1px solid #1A1A1A',
+    border: `1px solid ${dark.panelBorder}`,
     maxHeight: '92vh',
     overflowY: 'auto',
     // Leave room for sticky submit bar.
@@ -200,7 +203,7 @@ const S = {
   label: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: 11,
-    color: '#555',
+    color: dark.muted,
     letterSpacing: 1,
     display: 'block',
     marginBottom: 5,
@@ -208,11 +211,11 @@ const S = {
   },
   input: {
     width: '100%',
-    background: '#141414',
-    border: '1px solid #222',
+    background: dark.input,
+    border: `1px solid ${dark.inputBorder}`,
     borderRadius: 8,
     padding: '11px 13px',
-    color: '#F0F0F0',
+    color: dark.text,
     fontFamily: "'DM Sans', sans-serif",
     fontSize: 14,
     outline: 'none',
@@ -221,11 +224,11 @@ const S = {
   },
   select: {
     width: '100%',
-    background: '#141414',
-    border: '1px solid #222',
+    background: dark.input,
+    border: `1px solid ${dark.inputBorder}`,
     borderRadius: 8,
     padding: '11px 13px',
-    color: '#F0F0F0',
+    color: dark.text,
     fontFamily: "'DM Sans', sans-serif",
     fontSize: 14,
     outline: 'none',
@@ -482,6 +485,7 @@ function refSuffixForLog(correlationId) {
 export default function PostEventForm({ onClose, onPosted }) {
   const { user } = useAuth()
   const { isLight } = useTheme()
+  const t = themePalette(isLight)
   const fileRef = useRef()
   const flyerRef = useRef()
   /** Blocks double-submit before React re-renders disabled={loading}. */
@@ -566,7 +570,7 @@ export default function PostEventForm({ onClose, onPosted }) {
   const sheetStyle = {
     ...S.sheet,
     background: isLight ? '#FFFFFF' : S.sheet.background,
-    border: `1px solid ${isLight ? '#E5E5E5' : '#1A1A1A'}`,
+    border: `1px solid ${t.border}`,
     width: isNarrowSheet ? '100%' : 'min(560px, calc(100vw - 32px))',
     maxWidth: isNarrowSheet ? 480 : 560,
     borderRadius: isNarrowSheet ? S.sheet.borderRadius : 18,
@@ -632,7 +636,7 @@ export default function PostEventForm({ onClose, onPosted }) {
     color: isLight ? '#B00020' : '#FF6060',
   }
   const photoBorder = isLight ? '#E5E5E5' : '#222'
-  const photoBg = isLight ? '#F7F7F7' : '#111'
+  const photoBg = t.sunken
   const geocodeText = isLight ? '#666' : '#555'
   const stickySubmitStyle = {
     ...S.stickySubmitBar,
@@ -1072,7 +1076,7 @@ export default function PostEventForm({ onClose, onPosted }) {
               fontFamily: "'Bebas Neue', sans-serif",
               fontSize: 26,
               letterSpacing: 2,
-              color: '#FF6B35',
+              color: ACCENT,
             }}
           >
             POST A MEET
@@ -1136,7 +1140,7 @@ export default function PostEventForm({ onClose, onPosted }) {
         <div
           onClick={() => flyerRef.current.click()}
           style={{
-            border: scanning ? '2px solid #FF6B35' : '2px dashed #FF6B3555',
+            border: scanning ? `2px solid ${ACCENT}` : `2px dashed ${ACCENT}55`,
             borderRadius: 12,
             padding: '14px',
             marginBottom: 18,
@@ -1147,7 +1151,7 @@ export default function PostEventForm({ onClose, onPosted }) {
                 : '#0A1A0A'
               : isLight
                 ? '#FFFFFF'
-                : '#0F0F0F',
+                : t.panel,
             display: 'flex',
             alignItems: 'center',
             gap: 12,
@@ -1161,7 +1165,7 @@ export default function PostEventForm({ onClose, onPosted }) {
                 fontFamily: "'Bebas Neue', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1.5,
-                color: flyerSuccess ? '#7CFF6B' : '#FF6B35',
+                color: flyerSuccess ? '#7CFF6B' : ACCENT,
                 overflowWrap: 'anywhere',
               }}
             >
@@ -1193,7 +1197,7 @@ export default function PostEventForm({ onClose, onPosted }) {
                 marginLeft: 'auto',
                 width: 18,
                 height: 18,
-                border: '2px solid #FF6B35',
+                border: `2px solid ${ACCENT}`,
                 borderTopColor: 'transparent',
                 borderRadius: '50%',
                 animation: 'spin 0.8s linear infinite',
@@ -1286,7 +1290,7 @@ export default function PostEventForm({ onClose, onPosted }) {
           style={{
             ...inputStyle,
             marginBottom: 4,
-            borderColor: addressStatus === 'found' ? '#FF6B3580' : photoBorder,
+            borderColor: addressStatus === 'found' ? `${ACCENT}80` : photoBorder,
           }}
           placeholder="123 Main St, Riverside, CA 92501"
           value={form.address}
@@ -1307,7 +1311,7 @@ export default function PostEventForm({ onClose, onPosted }) {
         >
           {geocoding && <span style={{ color: geocodeText }}>🔍 Looking up address...</span>}
           {!geocoding && addressStatus === 'found' && (
-            <span style={{ color: '#FF6B35' }}>✓ Address found — pin will appear on map</span>
+            <span style={{ color: ACCENT }}>✓ Address found — pin will appear on map</span>
           )}
           {!geocoding && addressStatus === 'notfound' && (
             <span style={{ color: '#FF9944' }}>
@@ -1430,15 +1434,9 @@ export default function PostEventForm({ onClose, onPosted }) {
                       fontSize: 13,
                       padding: '8px 12px',
                       borderRadius: 8,
-                      border: `1px solid ${active ? '#FF6B35' : isLight ? '#E5E5E5' : '#333'}`,
-                      background: active
-                        ? isLight
-                          ? '#FFF4EF'
-                          : '#2A1810'
-                        : isLight
-                          ? '#FFFFFF'
-                          : '#141414',
-                      color: isLight ? '#111' : '#F0F0F0',
+                      border: `1px solid ${active ? ACCENT : t.border}`,
+                      background: active ? t.accentWashStrong : t.card,
+                      color: t.text,
                       cursor: 'pointer',
                     }}
                   >
@@ -1475,9 +1473,9 @@ export default function PostEventForm({ onClose, onPosted }) {
                 fontWeight: 600,
                 padding: '10px 14px',
                 borderRadius: 8,
-                border: `1px solid ${isLight ? '#E5E5E5' : '#333'}`,
-                background: isLight ? '#FFFFFF' : '#1A1A1A',
-                color: isLight ? '#111' : '#F0F0F0',
+                border: `1px solid ${t.border}`,
+                background: t.card,
+                color: t.text,
                 cursor: 'pointer',
                 width: '100%',
               }}
@@ -1503,8 +1501,8 @@ export default function PostEventForm({ onClose, onPosted }) {
             disabled={loading || scanning}
             style={{
               width: '100%',
-              background: loading || scanning ? (isLight ? '#E5E5E5' : '#333') : '#FF6B35',
-              color: loading || scanning ? (isLight ? '#666' : '#666') : '#0A0A0A',
+              background: loading || scanning ? t.inset : ACCENT,
+              color: loading || scanning ? (isLight ? '#666' : '#666') : ON_ACCENT,
               border: 'none',
               borderRadius: 10,
               padding: 14,
