@@ -7,3 +7,9 @@ release/
 android/
 ios/
 .cursor/
+.idea/
+instagram-events/
+3d-prints/
+podcast-assets/
+debug-*.log
+scripts/__pycache__/
