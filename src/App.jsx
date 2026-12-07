@@ -391,7 +391,7 @@ function AppInner() {
   }, [passwordRecovery, openAuth])
   const [showPost, setShowPost] = useState(false)
   const [mapSelected, setMapSelected] = useState(null)
-  const [showPast, setShowPast] = useState(false)
+  const showPast = false
   const [showSavedOnly, setShowSavedOnly] = useState(false)
   const [savedEventIds, setSavedEventIds] = useState([])
   const [savedSyncAvailable, setSavedSyncAvailable] = useState(true)
@@ -2164,7 +2164,9 @@ function AppInner() {
               onClick={() => {
                 if (nearMeLoading) return
                 if (nearMeOnly) {
-                  setNearMeRadiusOpen((open) => !open)
+                  setNearMeOnly(false)
+                  setNearMeRadiusOpen(false)
+                  setMapFocusCoords(null)
                 } else {
                   setMapFocusCoords(null)
                   requestNearMe()
@@ -2499,24 +2501,6 @@ function AppInner() {
             )}
           </div>
 
-          {/* Past events toggle */}
-          <button
-            onClick={() => setShowPast((p) => !p)}
-            style={{
-              background: showPast ? t.inset : filterChipBg,
-              color: showPast ? t.text : t.iconText,
-              border: '1px solid',
-              borderColor: showPast ? t.border : filterChipBorder,
-              borderRadius: 20,
-              padding: '5px 13px',
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {showPast ? '✓ Past Events' : 'Past Events'}
-          </button>
           <button
             onClick={() => setShowSavedOnly((p) => !p)}
             style={{

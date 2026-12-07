@@ -110,7 +110,7 @@ export default function MapView({
           container: mapContainer.current,
           style: 'mapbox://styles/mapbox/dark-v11',
           center: [-117.5, 34.0],
-          zoom: 9,
+          zoom: 6,
         })
       } catch (e) {
         failMap(`map_ctor:${String(e?.message || e).slice(0, 120)}`, 'H5')
@@ -150,7 +150,7 @@ export default function MapView({
 
       getCurrentCoords()
         .then((coords) => {
-          map.current?.flyTo({ center: [coords.lng, coords.lat], zoom: 10, speed: 1.2 })
+          map.current?.flyTo({ center: [coords.lng, coords.lat], zoom: 6, speed: 1.2 })
         })
         .catch(() => {
           // Keep the default center when location is unavailable or denied.

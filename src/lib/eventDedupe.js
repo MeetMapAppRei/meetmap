@@ -33,7 +33,49 @@ function sameAddressOrVenue(a, b) {
   )
 }
 
-const COORDS_CLOSE_KM = 0.35
+const COORDS_CLOSE_KM = 0.6
+
+function looseTitle(value) {
+  return norm(value)
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** OCR often shortens or punctuates the same flyer title. */
+function titlesLikelySame(a, b) {
+  const left = looseTitle(a)
+  const right = looseTitle(b)
+  if (!left || !right) return false
+  if (left === right) return true
+  const shorter = left.length <= right.length ? left : right
+  const longer = left.length > right.length ? left : right
+  return shorter.length >= 12 && longer.includes(shorter)
+}
+
+function streetFingerprint(value) {
+  const text = normPlace(value)
+  const number = text.match(/\b(\d{2,6})\b/)
+  if (!number) return ''
+  const words = text
+    .split(' ')
+    .filter(
+      (word) =>
+        word.length > 2 &&
+        word !== number[1] &&
+        !/^(road|street|avenue|drive|boulevard|lane|court|place|parkway|highway|rd|st|ave|dr|blvd|ln|ct|pkwy|hwy)$/.test(
+          word,
+        ),
+    )
+  return words.length ? `${number[1]} ${words.slice(0, 2).join(' ')}` : ''
+}
+
+function sameStreetFingerprint(a, b) {
+  const left = [streetFingerprint(a.address), streetFingerprint(a.location)].filter(Boolean)
+  const right = [streetFingerprint(b.address), streetFingerprint(b.location)].filter(Boolean)
+  return left.some((key) => key.length >= 6 && right.includes(key))
+}
 
 function coordsLikelySamePlace(lat1, lng1, lat2, lng2) {
   if (![lat1, lng1, lat2, lng2].every(Number.isFinite)) return false
@@ -52,9 +94,16 @@ export function eventsLikelyDuplicatePair(a, b) {
   if (!a || !b) return false
   if (!datesEqual(a.date, b.date)) return false
   // Same date and the same street or venue is the same event, even when titles differ.
-  if (sameAddressOrVenue(a, b)) return true
-  if (norm(a.title) !== norm(b.title)) return false
-  if (norm(a.city) === norm(b.city)) return true
+  if (sameAddressOrVenue(a, b) || sameStreetFingerprint(a, b)) return true
+  const coord = (value) => {
+    if (value == null || value === '') return NaN
+    const n = Number(value)
+    return Number.isFinite(n) ? n : NaN
+  }
+  if (coordsLikelySamePlace(coord(a.lat), coord(a.lng), coord(b.lat), coord(b.lng))) return true
+  const titlesMatch = norm(a.title) === norm(b.title) || titlesLikelySame(a.title, b.title)
+  if (!titlesMatch) return false
+  if (norm(a.city) && norm(a.city) === norm(b.city)) return true
 
   const cross = [
     [a.address, b.address],
