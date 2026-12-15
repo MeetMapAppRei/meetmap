@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { readCachedUpcomingEvents, writeCachedUpcomingEvents } from './lib/upcomingEventsBootstrap'
 import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import { AuthProvider } from './lib/AuthContext'
@@ -331,8 +332,8 @@ function AppInner() {
   const filterChipBorder = t.chipBorder
   const filterChipText = t.chipText
   const canAccessImports = isImportAdminUser(user)
-  const [events, setEvents] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [events, setEvents] = useState(() => readCachedUpcomingEvents())
+  const [loading, setLoading] = useState(() => readCachedUpcomingEvents().length === 0)
   const [loadError, setLoadError] = useState(false)
   const [loadErrorMessage, setLoadErrorMessage] = useState('')
   const [view, setView] = useState('map')
@@ -596,10 +597,19 @@ function AppInner() {
   }, [closeSelectedEvent])
 
   const loadEvents = useCallback(async () => {
-    setLoading(true)
+    const defaultList = !showPast && filterType === 'all' && !debouncedSearchQuery
+    const hasCache = defaultList && readCachedUpcomingEvents().length > 0
+    if (!hasCache) setLoading(true)
     try {
-      const data = await fetchEvents({ type: filterType, search: debouncedSearchQuery, showPast })
+      const data = await fetchEvents(
+        { type: filterType, search: debouncedSearchQuery, showPast },
+        (rows) => {
+          setEvents(rows || [])
+          setLoading(false)
+        },
+      )
       setEvents(data || [])
+      if (defaultList) writeCachedUpcomingEvents(data || [])
     } catch (e) {
       console.error('Failed to load events:', e)
       setLoadError(true)

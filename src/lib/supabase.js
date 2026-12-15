@@ -1,3 +1,4 @@
+import { consumeUpcomingEventsPrefetch } from './upcomingEventsBootstrap'
 import { createClient } from '@supabase/supabase-js'
 import { compressImageForUpload, compressImageForUploadUnder } from './compressImageForUpload'
 import { apiUrl, apiUrlCandidates } from './apiOrigin'
@@ -13,6 +14,17 @@ const SUPABASE_ANON_KEY =
   import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_WQTdt-GLFcEBE681slkTGQ_y3W5ZQHt'
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+// Public reads skip the logged-in session lock. The first open of the day
+// otherwise waits on an expired access-token refresh before the map query runs.
+const supabaseRead = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    storageKey: 'meetmap-public-read',
+  },
+})
 
 /** Target max image size before R2 upload (relay JSON inflates ~4/3× over raw bytes). */
 export const R2_RELAY_IMAGE_MAX_BYTES = 2_400_000
@@ -73,7 +85,7 @@ const EVENT_FETCH_MAX_PAGES = 50
 
 /** List/map payload — omit moderation audit columns to cut read IO. */
 const EVENT_LIST_SELECT =
-  'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at, moderation_status'
+  'id, user_id, title, type, date, time, location, city, address, lat, lng, tags, host, photo_url, featured, created_at, moderation_status'
 
 const EVENT_DEDUPE_SELECT =
   'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at'
@@ -81,7 +93,7 @@ const EVENT_DEDUPE_SELECT =
 const fetchProfilesByIds = async (userIds) => {
   const ids = Array.from(new Set((userIds || []).filter(Boolean)))
   if (!ids.length) return {}
-  const { data, error } = await supabase
+  const { data, error } = await supabaseRead
     .from('profiles')
     .select('id, username, avatar_url')
     .in('id', ids)
@@ -173,7 +185,7 @@ const tryResolveDuplicateBeforeInsert = async (eventData, userId) => {
 
 const fetchEventStatusMap = async (eventIds) => {
   if (!Array.isArray(eventIds) || eventIds.length === 0) return {}
-  const { data, error } = await supabase
+  const { data, error } = await supabaseRead
     .from('event_statuses')
     .select('event_id, status, status_note')
     .in('event_id', eventIds)
@@ -206,7 +218,7 @@ const upsertEventStatus = async (eventId, status = 'active', statusNote = '') =>
 
 const fetchLatestEventUpdateMap = async (eventIds) => {
   if (!Array.isArray(eventIds) || eventIds.length === 0) return {}
-  const { data, error } = await supabase
+  const { data, error } = await supabaseRead
     .from('event_updates')
     .select('id, event_id, message, created_at')
     .in('event_id', eventIds)
@@ -227,7 +239,7 @@ const fetchLatestEventUpdateMap = async (eventIds) => {
 
 const fetchEventRsvpStatsMap = async (eventIds) => {
   if (!Array.isArray(eventIds) || eventIds.length === 0) return {}
-  const { data, error } = await supabase
+  const { data, error } = await supabaseRead
     .from('event_rsvps')
     .select('event_id, status')
     .in('event_id', eventIds)
@@ -294,14 +306,43 @@ export const createEventUpdate = async (eventId, userId, message) => {
 
 // ═══ EVENTS ══════════════════════════════════════════════════
 
-export const fetchEvents = async (filters = {}) => {
+const mapListRows = (rows) =>
+  rows.map((e) => ({
+    ...e,
+    profiles: e.profiles || null,
+    status: e.status || 'active',
+    status_note: e.status_note || '',
+    latest_update_id: e.latest_update_id || '',
+    latest_update_message: e.latest_update_message || '',
+    latest_update_created_at: e.latest_update_created_at || '',
+    interested_count: e.interested_count || 0,
+    going_count: e.going_count || e.event_attendees?.[0]?.count || e.attendee_count || 0,
+  }))
+
+const isDefaultUpcomingQuery = (filters) =>
+  !filters.showPast && (!filters.type || filters.type === 'all') && !filters.search
+
+export const fetchEvents = async (filters = {}, onRows) => {
   const searchOr = filters.search ? buildEventsSearchOrFilter(filters.search) : null
   // Use LOCAL day boundary so events aren't hidden as "past" in the evening (UTC rollover).
   const todayKey = dateKeyLocalToday()
+  const defaultUpcoming = isDefaultUpcomingQuery(filters)
 
   const rows = []
-  for (let page = 0; page < EVENT_FETCH_MAX_PAGES; page++) {
-    let query = supabase
+  let startPage = 0
+  if (defaultUpcoming) {
+    const pending = consumeUpcomingEventsPrefetch()
+    if (pending) {
+      const first = await pending
+      if (Array.isArray(first)) {
+        rows.push(...first)
+        startPage = first.length < EVENT_FETCH_PAGE_SIZE ? EVENT_FETCH_MAX_PAGES : 1
+      }
+    }
+  }
+
+  for (let page = startPage; page < EVENT_FETCH_MAX_PAGES; page++) {
+    let query = supabaseRead
       .from('events')
       .select(`${EVENT_LIST_SELECT}, event_attendees(count)`)
       .order('date', { ascending: true })
@@ -325,48 +366,46 @@ export const fetchEvents = async (filters = {}) => {
     rows.push(...chunk)
     if (chunk.length < EVENT_FETCH_PAGE_SIZE) break
   }
+  if (typeof onRows === 'function') onRows(mapListRows(rows))
   return enrichEventRows(rows)
+}
+
+const safeLookup = async (fn) => {
+  try {
+    return await fn()
+  } catch {
+    return {}
+  }
 }
 
 const enrichEventRows = async (rows) => {
   if (!Array.isArray(rows) || rows.length === 0) return []
-  try {
-    const ids = rows.map((e) => e.id)
-    const profileMap = await fetchProfilesByIds(rows.map((e) => e.user_id))
-    const statusMap = await fetchEventStatusMap(ids)
-    const updateMap = await fetchLatestEventUpdateMap(ids)
-    const rsvpMap = await fetchEventRsvpStatsMap(ids)
-    return rows.map((e) => ({
-      ...e,
-      profiles: profileMap[e.user_id] || e.profiles || null,
-      status: statusMap[e.id]?.status || 'active',
-      status_note: statusMap[e.id]?.status_note || '',
-      latest_update_id: updateMap[e.id]?.latest_update_id || '',
-      latest_update_message: updateMap[e.id]?.latest_update_message || '',
-      latest_update_created_at: updateMap[e.id]?.latest_update_created_at || '',
-      interested_count: rsvpMap[e.id]?.interested_count || 0,
-      going_count: rsvpMap[e.id]?.going_count || 0,
-    }))
-  } catch {
-    return rows.map((e) => ({
-      ...e,
-      profiles: e.profiles || null,
-      status: 'active',
-      status_note: '',
-      latest_update_id: '',
-      latest_update_message: '',
-      latest_update_created_at: '',
-      interested_count: 0,
-      going_count: e.event_attendees?.[0]?.count || e.attendee_count || 0,
-    }))
-  }
+  const ids = rows.map((e) => e.id)
+  const [profileMap, statusMap, updateMap, rsvpMap] = await Promise.all([
+    safeLookup(() => fetchProfilesByIds(rows.map((e) => e.user_id))),
+    safeLookup(() => fetchEventStatusMap(ids)),
+    safeLookup(() => fetchLatestEventUpdateMap(ids)),
+    safeLookup(() => fetchEventRsvpStatsMap(ids)),
+  ])
+  return rows.map((e) => ({
+    ...e,
+    profiles: profileMap[e.user_id] || e.profiles || null,
+    status: statusMap[e.id]?.status || 'active',
+    status_note: statusMap[e.id]?.status_note || '',
+    latest_update_id: updateMap[e.id]?.latest_update_id || '',
+    latest_update_message: updateMap[e.id]?.latest_update_message || '',
+    latest_update_created_at: updateMap[e.id]?.latest_update_created_at || '',
+    interested_count: rsvpMap[e.id]?.interested_count || 0,
+    going_count:
+      rsvpMap[e.id]?.going_count || e.event_attendees?.[0]?.count || e.attendee_count || 0,
+  }))
 }
 
 /** Load one event by id (includes past events). */
 export const fetchEventById = async (eventId) => {
   const id = String(eventId || '').trim()
   if (!id) return null
-  const { data, error } = await supabase
+  const { data, error } = await supabaseRead
     .from('events')
     .select('*, event_attendees(count)')
     .eq('id', id)
