@@ -104,7 +104,7 @@ export default function AutoImportReviewModal({
           <div>
             <div
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
                 color: ACCENT,
@@ -112,7 +112,7 @@ export default function AutoImportReviewModal({
             >
               DAILY AUTO IMPORTS
             </div>
-            <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: textMuted }}>
+            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: textMuted }}>
               {loading
                 ? 'Loading...'
                 : `${runs?.length || 0} run${runs?.length === 1 ? '' : 's'} today`}
@@ -152,7 +152,7 @@ export default function AutoImportReviewModal({
               >
                 <div
                   style={{
-                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     color,
                     fontSize: 22,
                     letterSpacing: 1,
@@ -160,9 +160,7 @@ export default function AutoImportReviewModal({
                 >
                   {count}
                 </div>
-                <div
-                  style={{ fontFamily: "'DM Sans', sans-serif", color: textMuted, fontSize: 12 }}
-                >
+                <div style={{ fontFamily: "'Inter', sans-serif", color: textMuted, fontSize: 12 }}>
                   {label}
                 </div>
               </div>
@@ -177,7 +175,7 @@ export default function AutoImportReviewModal({
                 borderRadius: 12,
                 color: STATUS_COLORS.failed,
                 padding: 12,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 13,
               }}
             >
@@ -191,7 +189,7 @@ export default function AutoImportReviewModal({
                 textAlign: 'center',
                 padding: '34px 10px',
                 color: textMuted,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
               }}
             >
               Loading import review...
@@ -202,7 +200,7 @@ export default function AutoImportReviewModal({
                 textAlign: 'center',
                 padding: '34px 10px',
                 color: textMuted,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
               }}
             >
               No auto-import candidates logged today.
@@ -240,7 +238,7 @@ export default function AutoImportReviewModal({
                         <div style={{ minWidth: 0 }}>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               color: text,
                               fontSize: 14,
                               fontWeight: 800,
@@ -253,7 +251,7 @@ export default function AutoImportReviewModal({
                           </div>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               color: textMuted,
                               fontSize: 12,
                               marginTop: 4,
@@ -264,7 +262,7 @@ export default function AutoImportReviewModal({
                           </div>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               color: textMuted,
                               fontSize: 12,
                               marginTop: 4,
@@ -284,7 +282,7 @@ export default function AutoImportReviewModal({
                               padding: '3px 9px',
                               background: `${color}22`,
                               color,
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 11,
                               fontWeight: 800,
                               textTransform: 'uppercase',
@@ -299,7 +297,7 @@ export default function AutoImportReviewModal({
                         <div
                           style={{
                             marginTop: 8,
-                            fontFamily: "'DM Sans', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             color: textMuted,
                             fontSize: 12,
                           }}
@@ -314,7 +312,7 @@ export default function AutoImportReviewModal({
                           display: 'flex',
                           gap: 12,
                           flexWrap: 'wrap',
-                          fontFamily: "'DM Sans', sans-serif",
+                          fontFamily: "'Inter', sans-serif",
                           fontSize: 12,
                         }}
                       >

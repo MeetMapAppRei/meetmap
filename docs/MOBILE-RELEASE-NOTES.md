@@ -1,5 +1,29 @@
 # Mobile release notes
 
+## 1.1.0 (Android versionCode 47) — Find Car Meets look
+
+**Google Play "What's new" (paste):**
+
+```
+• New Find Car Meets look, app icon, and startup screen
+• Event cards now show the calendar date with the weekday and time
+• Bug fixes and stability improvements
+```
+
+**Store listing**
+
+- Short description: Find car meets, shows, cruises, and track days near you.
+- Graphics: `release/play-listing/` (512 icon, 1024×500 feature graphic, three phone screenshots)
+
+### What to test (Android versionCode 47)
+
+1. **Startup** — Cold start shows the Find Car Meets pin on the light splash, then the lockup in the header.
+2. **Home screen icon** — The launcher icon is the navy pin, not the old orange M.
+3. **Event cards** — The date line reads like “SAT • DEC 19 • 8:00 PM” or “TONIGHT • DEC 16 • 7:00 PM”.
+4. **Map and detail** — List, map clusters, and event detail still open and match the new colors.
+
+---
+
 ## 1.1.0 (Android versionCode 45) — Android alerts stay registered
 
 **Google Play "What's new" (paste):**

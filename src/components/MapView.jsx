@@ -10,6 +10,10 @@ const MAPBOX_TOKEN = String(
   import.meta.env.VITE_MAPBOX_TOKEN ||
     'pk.eyJ1IjoiY2FybWVldGFwcCIsImEiOiJjbW1vemY0NWwwaWo2MnBvazEwcXN3eGl3In0.VzSvHEV_lIfm67HuFw1Cow',
 ).trim()
+
+// First open stays wide enough to show a multi-state spread of events.
+// Near Me and a selected event still fly in closer.
+const OPENING_ZOOM = 4
 // #region agent log
 function dbgMap(hypothesisId, location, message, data = {}) {
   const payload = {
@@ -110,7 +114,7 @@ export default function MapView({
           container: mapContainer.current,
           style: 'mapbox://styles/mapbox/dark-v11',
           center: [-117.5, 34.0],
-          zoom: 6,
+          zoom: OPENING_ZOOM,
         })
       } catch (e) {
         failMap(`map_ctor:${String(e?.message || e).slice(0, 120)}`, 'H5')
@@ -150,7 +154,7 @@ export default function MapView({
 
       getCurrentCoords()
         .then((coords) => {
-          map.current?.flyTo({ center: [coords.lng, coords.lat], zoom: 6, speed: 1.2 })
+          map.current?.flyTo({ center: [coords.lng, coords.lat], zoom: OPENING_ZOOM, speed: 1.2 })
         })
         .catch(() => {
           // Keep the default center when location is unavailable or denied.
@@ -251,7 +255,7 @@ export default function MapView({
         >
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               color: themePalette(false).secondary,
               fontSize: 13,
             }}
@@ -310,7 +314,7 @@ function FallbackMap({
       >
         <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 16,
             color: ACCENT,
             letterSpacing: 1,
@@ -321,7 +325,7 @@ function FallbackMap({
         </div>
         <div
           style={{
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 12,
             color: themePalette(false).secondary,
             lineHeight: 1.5,
@@ -388,7 +392,7 @@ function FallbackMap({
             left: '50%',
             transform: 'translateX(-50%)',
             marginBottom: bottomNavHeight,
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 13,
             color: '#333',
             textAlign: 'center',

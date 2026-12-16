@@ -57,7 +57,7 @@ const formatRelativeTime = (value) => {
 
 const S = {
   label: {
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 11,
     color: '#9CA3AF',
     letterSpacing: 1,
@@ -72,7 +72,7 @@ const S = {
     borderRadius: 8,
     padding: '11px 13px',
     color: '#F4F5F7',
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 14,
     outline: 'none',
     marginBottom: 14,
@@ -85,7 +85,7 @@ const S = {
     borderRadius: 8,
     padding: '11px 13px',
     color: '#F4F5F7',
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 14,
     outline: 'none',
     marginBottom: 14,
@@ -226,7 +226,7 @@ function EditForm({ event, onSaved, onCancel }) {
       >
         <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 24,
             letterSpacing: 2,
             color: ACCENT,
@@ -256,7 +256,7 @@ function EditForm({ event, onSaved, onCancel }) {
             borderRadius: 8,
             padding: '10px 14px',
             marginBottom: 14,
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 13,
             color: '#FF6060',
           }}
@@ -291,7 +291,7 @@ function EditForm({ event, onSaved, onCancel }) {
         ) : (
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 24 }}>📸</div>
-            <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#555' }}>
+            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#555' }}>
               Tap to change photo
             </div>
           </div>
@@ -344,7 +344,7 @@ function EditForm({ event, onSaved, onCancel }) {
         placeholder="123 Main St, Riverside, CA"
       />
       <div
-        style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 11, marginBottom: 12, height: 16 }}
+        style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, marginBottom: 12, height: 16 }}
       >
         {geocoding && <span style={{ color: '#555' }}>🔍 Looking up address...</span>}
         {!geocoding && addressStatus === 'found' && (
@@ -443,7 +443,7 @@ function EditForm({ event, onSaved, onCancel }) {
             border: '1px solid #222',
             borderRadius: 10,
             padding: 14,
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 18,
             cursor: 'pointer',
           }}
@@ -460,7 +460,7 @@ function EditForm({ event, onSaved, onCancel }) {
             border: 'none',
             borderRadius: 10,
             padding: 14,
-            fontFamily: "'Bebas Neue', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 18,
             letterSpacing: 1.5,
             cursor: saving ? 'default' : 'pointer',
@@ -849,7 +849,7 @@ export default function EventDetail({
                 color: closeColor,
                 borderRadius: 999,
                 padding: '6px 10px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 fontWeight: 700,
               }}
@@ -905,7 +905,7 @@ export default function EventDetail({
 
           <span
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 11,
               fontWeight: 700,
               background: color + '22',
@@ -922,7 +922,7 @@ export default function EventDetail({
             <span
               style={{
                 marginLeft: 8,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 fontWeight: 700,
                 color: statusMeta.fg,
@@ -940,7 +940,7 @@ export default function EventDetail({
             <span
               style={{
                 marginLeft: 8,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 fontWeight: 700,
                 color: quality.fg,
@@ -958,7 +958,7 @@ export default function EventDetail({
 
           <h2
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 30,
               letterSpacing: 1.5,
               marginTop: 10,
@@ -989,7 +989,7 @@ export default function EventDetail({
                   border: `1px solid ${shareBorder}`,
                   borderRadius: 999,
                   padding: '8px 10px',
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: onPrevious ? 'pointer' : 'default',
@@ -1001,7 +1001,7 @@ export default function EventDetail({
               {eventPosition && (
                 <div
                   style={{
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 11,
                     color: muted,
                     whiteSpace: 'nowrap',
@@ -1021,7 +1021,7 @@ export default function EventDetail({
                   border: `1px solid ${shareBorder}`,
                   borderRadius: 999,
                   padding: '8px 10px',
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: onNext ? 'pointer' : 'default',
@@ -1041,7 +1041,7 @@ export default function EventDetail({
                 color: statusMeta.fg,
                 borderRadius: 8,
                 padding: '8px 10px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 fontWeight: 600,
               }}
@@ -1053,7 +1053,7 @@ export default function EventDetail({
 
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
               color: muted,
               marginBottom: 6,
@@ -1063,7 +1063,7 @@ export default function EventDetail({
           </div>
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
               color: muted,
               marginBottom: 6,
@@ -1083,7 +1083,7 @@ export default function EventDetail({
           {event.host && (
             <div
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 13,
                 color: muted2,
                 marginBottom: 10,
@@ -1102,7 +1102,7 @@ export default function EventDetail({
                     display: 'inline-block',
                     padding: '3px 10px',
                     borderRadius: 20,
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 11,
                     fontWeight: 600,
                     border: `1px solid ${color}44`,
@@ -1120,7 +1120,7 @@ export default function EventDetail({
           {event.description && (
             <p
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 14,
                 color: commentsText,
                 lineHeight: 1.6,
@@ -1147,7 +1147,7 @@ export default function EventDetail({
                     borderRadius: 10,
                     padding: '12px 13px',
                     color: t.text,
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 13,
                     outline: 'none',
                   }}
@@ -1161,7 +1161,7 @@ export default function EventDetail({
                     border: `1px solid ${posting || !commentText.trim() ? shareBorder : color}`,
                     borderRadius: 10,
                     padding: '0 16px',
-                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 16,
                     cursor: posting || !commentText.trim() ? 'default' : 'pointer',
                     letterSpacing: 1.2,
@@ -1178,7 +1178,7 @@ export default function EventDetail({
                     background: 'transparent',
                     border: 'none',
                     padding: 0,
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 13,
                     color: t.accentText,
                     cursor: 'pointer',
@@ -1196,7 +1196,7 @@ export default function EventDetail({
             <div style={{ marginBottom: 14 }}>
               <div
                 style={{
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 18,
                   letterSpacing: 2,
                   color: '#555',
@@ -1218,7 +1218,7 @@ export default function EventDetail({
                 >
                   <div
                     style={{
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 13,
                       color: isLight ? '#444' : '#D8D8D8',
                       lineHeight: 1.45,
@@ -1229,7 +1229,7 @@ export default function EventDetail({
                   </div>
                   <div
                     style={{
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 11,
                       color: muted,
                       marginTop: 6,
@@ -1256,7 +1256,7 @@ export default function EventDetail({
                   border: `1px solid ${shareBorder}`,
                   borderRadius: 10,
                   padding: '12px 12px',
-                  fontFamily: "'Bebas Neue'",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 16,
                   letterSpacing: 1.2,
                   cursor: 'pointer',
@@ -1279,7 +1279,7 @@ export default function EventDetail({
                 border: `1px solid ${saved ? t.accent : shareBorder}`,
                 borderRadius: 10,
                 padding: '12px',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1,
                 cursor: 'pointer',
@@ -1296,7 +1296,7 @@ export default function EventDetail({
                 border: `1px solid ${shareBorder}`,
                 borderRadius: 10,
                 padding: '12px',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1,
                 cursor: 'pointer',
@@ -1315,7 +1315,7 @@ export default function EventDetail({
                 border: `1px solid ${shareBorder}`,
                 borderRadius: 10,
                 padding: '12px',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1,
                 textDecoration: 'none',
@@ -1338,7 +1338,7 @@ export default function EventDetail({
                 border: `1px solid ${shareBorder}`,
                 borderRadius: 10,
                 padding: '12px',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1,
                 cursor: googleCalUrl ? 'pointer' : 'not-allowed',
@@ -1371,7 +1371,7 @@ export default function EventDetail({
                     borderBottom: `1px solid ${t.border}`,
                     padding: '12px 14px',
                     color: t.text,
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 14,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -1388,7 +1388,7 @@ export default function EventDetail({
                     display: 'block',
                     padding: '12px 14px',
                     color: t.text,
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 14,
                     fontWeight: 600,
                     textDecoration: 'none',
@@ -1416,7 +1416,7 @@ export default function EventDetail({
                     border: `1px solid ${isLight ? '#F0C3B3' : '#3A241C'}`,
                     borderRadius: 10,
                     padding: '10px',
-                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 15,
                     letterSpacing: 1,
                     cursor: 'pointer',
@@ -1433,7 +1433,7 @@ export default function EventDetail({
                     border: '1px solid #222',
                     borderRadius: 10,
                     padding: '10px',
-                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 15,
                     letterSpacing: 1,
                     cursor: 'pointer',
@@ -1451,7 +1451,7 @@ export default function EventDetail({
                       border: '1px solid #1A1A1A',
                       borderRadius: 10,
                       padding: '10px',
-                      fontFamily: "'Bebas Neue', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 15,
                       letterSpacing: 1,
                       cursor: 'pointer',
@@ -1475,7 +1475,7 @@ export default function EventDetail({
                   >
                     <span
                       style={{
-                        fontFamily: "'DM Sans', sans-serif",
+                        fontFamily: "'Inter', sans-serif",
                         fontSize: 12,
                         color: '#FF6060',
                       }}
@@ -1490,7 +1490,7 @@ export default function EventDetail({
                         border: 'none',
                         borderRadius: 6,
                         padding: '4px 10px',
-                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontFamily: "'Inter', sans-serif",
                         fontSize: 13,
                         cursor: 'pointer',
                       }}
@@ -1506,7 +1506,7 @@ export default function EventDetail({
                         border: 'none',
                         borderRadius: 6,
                         padding: '4px 10px',
-                        fontFamily: "'Bebas Neue', sans-serif",
+                        fontFamily: "'Inter', sans-serif",
                         fontSize: 13,
                         cursor: 'pointer',
                       }}
@@ -1527,7 +1527,7 @@ export default function EventDetail({
         <div style={{ padding: '16px 20px 24px' }}>
           <div
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 18,
               letterSpacing: 2,
               color: '#555',
@@ -1551,7 +1551,7 @@ export default function EventDetail({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontFamily: "'Bebas Neue', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 14,
                       color,
                     }}
@@ -1560,7 +1560,7 @@ export default function EventDetail({
                   </div>
                   <span
                     style={{
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 12,
                       fontWeight: 600,
                       color: '#aaa',
@@ -1568,13 +1568,13 @@ export default function EventDetail({
                   >
                     {c.profiles?.username || 'Anonymous'}
                   </span>
-                  <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 11, color: muted }}>
+                  <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, color: muted }}>
                     {formatRelativeTime(c.created_at)}
                   </span>
                 </div>
                 <div
                   style={{
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 13,
                     color: commentsText,
                     paddingLeft: 36,
@@ -1598,7 +1598,7 @@ export default function EventDetail({
                 border: `1px solid ${shareBorder}`,
                 borderRadius: 10,
                 padding: '10px 12px',
-                fontFamily: "'Bebas Neue'",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 15,
                 letterSpacing: 1.1,
                 cursor: 'pointer',
@@ -1705,7 +1705,7 @@ export default function EventDetail({
             >
               <div
                 style={{
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 22,
                   letterSpacing: 2,
                   color: ACCENT,
@@ -1731,10 +1731,10 @@ export default function EventDetail({
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: muted }}>
+              <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: muted }}>
                 Max 280 characters
               </div>
-              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: muted }}>
+              <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: muted }}>
                 {280 - String(updateMessage || '').length}
               </div>
             </div>
@@ -1756,7 +1756,7 @@ export default function EventDetail({
             {updateError && (
               <div
                 style={{
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 12,
                   color: '#FF7A7A',
                   marginBottom: 12,
@@ -1779,7 +1779,7 @@ export default function EventDetail({
                   border: `1px solid ${inputBorder}`,
                   borderRadius: 10,
                   padding: 12,
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 16,
                   letterSpacing: 1.2,
                   cursor: 'pointer',
@@ -1797,7 +1797,7 @@ export default function EventDetail({
                   border: 'none',
                   borderRadius: 10,
                   padding: 12,
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 16,
                   letterSpacing: 1.4,
                   cursor: postingUpdate || !updateMessage.trim() ? 'default' : 'pointer',
@@ -1822,7 +1822,7 @@ export default function EventDetail({
             color: isLight ? '#fff' : '#111',
             borderRadius: 999,
             padding: '10px 14px',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 12,
             border: `1px solid ${isLight ? '#222' : '#E5E5E5'}`,
           }}

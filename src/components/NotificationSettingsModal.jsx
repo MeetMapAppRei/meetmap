@@ -20,7 +20,7 @@ function ToggleRow({ label, description, checked, disabled, onChange, isLight })
         <span
           style={{
             display: 'block',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 14,
             fontWeight: 700,
             color: t.text,
@@ -33,7 +33,7 @@ function ToggleRow({ label, description, checked, disabled, onChange, isLight })
             style={{
               display: 'block',
               marginTop: 4,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               lineHeight: 1.45,
               color: t.muted,
@@ -119,7 +119,7 @@ export default function NotificationSettingsModal({
             id="notification-settings-title"
             style={{
               margin: 0,
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 28,
               letterSpacing: 1.5,
               color: t.text,
@@ -148,7 +148,7 @@ export default function NotificationSettingsModal({
         <p
           style={{
             margin: '0 0 16px',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 13,
             lineHeight: 1.5,
             color: muted,
@@ -170,7 +170,7 @@ export default function NotificationSettingsModal({
               border: 'none',
               borderRadius: 10,
               padding: 14,
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 20,
               letterSpacing: 2,
               cursor: 'pointer',
@@ -189,7 +189,7 @@ export default function NotificationSettingsModal({
               borderRadius: 8,
               background: t.accentWashStrong,
               border: `1px solid ${t.radiusBorder}`,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               color: t.accentText,
             }}
@@ -265,7 +265,7 @@ export default function NotificationSettingsModal({
             border: `1px solid ${t.border}`,
             borderRadius: 10,
             padding: 12,
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 14,
             fontWeight: 700,
             cursor: 'pointer',

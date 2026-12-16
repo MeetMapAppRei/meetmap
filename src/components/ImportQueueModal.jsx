@@ -128,7 +128,7 @@ export default function ImportQueueModal({
           <div>
             <div
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
                 color: ACCENT,
@@ -136,7 +136,7 @@ export default function ImportQueueModal({
             >
               IMPORT QUEUE
             </div>
-            <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: textMuted }}>
+            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: textMuted }}>
               {loading
                 ? 'Loading...'
                 : `${pendingCount} pending import${pendingCount === 1 ? '' : 's'}`}
@@ -164,7 +164,7 @@ export default function ImportQueueModal({
                 textAlign: 'center',
                 padding: '36px 10px',
                 color: textMuted,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
               }}
             >
               {requiresAuth
@@ -177,7 +177,7 @@ export default function ImportQueueModal({
                 <div style={{ marginTop: 14 }}>
                   <div
                     style={{
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 12,
                       color: textMuted,
                       marginBottom: 10,
@@ -194,13 +194,13 @@ export default function ImportQueueModal({
                       e.target.value = ''
                     }}
                     disabled={uploading}
-                    style={{ fontFamily: "'DM Sans', sans-serif" }}
+                    style={{ fontFamily: "'Inter', sans-serif" }}
                   />
                   {uploading && (
                     <div
                       style={{
                         marginTop: 10,
-                        fontFamily: "'DM Sans', sans-serif",
+                        fontFamily: "'Inter', sans-serif",
                         fontSize: 12,
                         color: textMuted,
                       }}
@@ -257,7 +257,7 @@ export default function ImportQueueModal({
                         <div style={{ minWidth: 0 }}>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 14,
                               fontWeight: 800,
                               color: t.text,
@@ -270,7 +270,7 @@ export default function ImportQueueModal({
                           </div>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 12,
                               color: textMuted,
                               marginTop: 4,
@@ -281,7 +281,7 @@ export default function ImportQueueModal({
                           </div>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 12,
                               color: textMuted,
                               marginTop: 4,
@@ -299,7 +299,7 @@ export default function ImportQueueModal({
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 11,
                               color: textMuted,
                             }}
@@ -312,7 +312,7 @@ export default function ImportQueueModal({
                             rel="noreferrer"
                             style={{
                               color: ACCENT,
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 12,
                               textDecoration: 'underline',
                             }}
@@ -326,7 +326,7 @@ export default function ImportQueueModal({
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                           <div
                             style={{
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 11,
                               color: textMuted,
                             }}
@@ -339,7 +339,7 @@ export default function ImportQueueModal({
                             rel="noreferrer"
                             style={{
                               color: ACCENT,
-                              fontFamily: "'DM Sans', sans-serif",
+                              fontFamily: "'Inter', sans-serif",
                               fontSize: 12,
                               textDecoration: 'underline',
                               wordBreak: 'break-all',
@@ -355,7 +355,7 @@ export default function ImportQueueModal({
                       <div
                         style={{
                           marginTop: 10,
-                          fontFamily: "'DM Sans', sans-serif",
+                          fontFamily: "'Inter', sans-serif",
                           fontSize: 12,
                           color: textMuted,
                           lineHeight: 1.45,
@@ -387,7 +387,7 @@ export default function ImportQueueModal({
                             borderRadius: 10,
                             padding: '10px 14px',
                             cursor: 'pointer',
-                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 16,
                             opacity: approvingId === i.id ? 0.6 : 1,
                           }}
@@ -415,7 +415,7 @@ export default function ImportQueueModal({
                             borderRadius: 10,
                             padding: '10px 14px',
                             cursor: 'pointer',
-                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 16,
                           }}
                           disabled={approvingId === i.id}
@@ -431,7 +431,7 @@ export default function ImportQueueModal({
                             borderRadius: 10,
                             padding: '10px 16px',
                             cursor: ready ? 'pointer' : 'not-allowed',
-                            fontFamily: "'Bebas Neue', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 16,
                             letterSpacing: 1,
                             opacity: approvingId === i.id ? 0.85 : 1,
@@ -446,7 +446,7 @@ export default function ImportQueueModal({
                         <div
                           style={{
                             marginTop: 8,
-                            fontFamily: "'DM Sans', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 11,
                             color: isLight ? '#A33' : '#FF6060',
                           }}
@@ -468,7 +468,7 @@ export default function ImportQueueModal({
                             <div>
                               <div
                                 style={{
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 11,
                                   fontWeight: 800,
                                   color: labelText,
@@ -489,7 +489,7 @@ export default function ImportQueueModal({
                                   borderRadius: 8,
                                   padding: '9px 12px',
                                   color: inputText,
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 13,
                                   outline: 'none',
                                 }}
@@ -498,7 +498,7 @@ export default function ImportQueueModal({
                             <div>
                               <div
                                 style={{
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 11,
                                   fontWeight: 800,
                                   color: labelText,
@@ -519,7 +519,7 @@ export default function ImportQueueModal({
                                   borderRadius: 8,
                                   padding: '9px 12px',
                                   color: inputText,
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 13,
                                   outline: 'none',
                                 }}
@@ -533,7 +533,7 @@ export default function ImportQueueModal({
                             <div>
                               <div
                                 style={{
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 11,
                                   fontWeight: 800,
                                   color: labelText,
@@ -555,7 +555,7 @@ export default function ImportQueueModal({
                                   borderRadius: 8,
                                   padding: '9px 12px',
                                   color: inputText,
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 13,
                                   outline: 'none',
                                 }}
@@ -580,7 +580,7 @@ export default function ImportQueueModal({
                                   <div
                                     style={{
                                       marginTop: 8,
-                                      fontFamily: "'DM Sans', sans-serif",
+                                      fontFamily: "'Inter', sans-serif",
                                       fontSize: 11,
                                       color: textMuted,
                                       lineHeight: 1.45,
@@ -596,7 +596,7 @@ export default function ImportQueueModal({
                                           type="button"
                                           onClick={() => setDraft((p) => ({ ...p, date: d }))}
                                           style={{
-                                            fontFamily: "'DM Sans', sans-serif",
+                                            fontFamily: "'Inter', sans-serif",
                                             fontSize: 12,
                                             padding: '5px 9px',
                                             borderRadius: 6,
@@ -618,7 +618,7 @@ export default function ImportQueueModal({
                             <div>
                               <div
                                 style={{
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 11,
                                   fontWeight: 800,
                                   color: labelText,
@@ -640,7 +640,7 @@ export default function ImportQueueModal({
                                   borderRadius: 8,
                                   padding: '9px 12px',
                                   color: inputText,
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 13,
                                   outline: 'none',
                                 }}
@@ -659,7 +659,7 @@ export default function ImportQueueModal({
                             <div>
                               <div
                                 style={{
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 11,
                                   fontWeight: 800,
                                   color: labelText,
@@ -682,7 +682,7 @@ export default function ImportQueueModal({
                                   borderRadius: 8,
                                   padding: '9px 12px',
                                   color: inputText,
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 13,
                                   outline: 'none',
                                 }}
@@ -691,7 +691,7 @@ export default function ImportQueueModal({
                             <div>
                               <div
                                 style={{
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 11,
                                   fontWeight: 800,
                                   color: labelText,
@@ -712,7 +712,7 @@ export default function ImportQueueModal({
                                   borderRadius: 8,
                                   padding: '9px 12px',
                                   color: inputText,
-                                  fontFamily: "'DM Sans', sans-serif",
+                                  fontFamily: "'Inter', sans-serif",
                                   fontSize: 13,
                                   outline: 'none',
                                 }}
@@ -723,7 +723,7 @@ export default function ImportQueueModal({
                           <div style={{ marginTop: 10 }}>
                             <div
                               style={{
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 11,
                                 fontWeight: 800,
                                 color: labelText,
@@ -744,7 +744,7 @@ export default function ImportQueueModal({
                                 borderRadius: 8,
                                 padding: '9px 12px',
                                 color: inputText,
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 13,
                                 outline: 'none',
                               }}
@@ -754,7 +754,7 @@ export default function ImportQueueModal({
                           <div style={{ marginTop: 10 }}>
                             <div
                               style={{
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 11,
                                 fontWeight: 800,
                                 color: labelText,
@@ -775,7 +775,7 @@ export default function ImportQueueModal({
                                 borderRadius: 8,
                                 padding: '9px 12px',
                                 color: inputText,
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 13,
                                 outline: 'none',
                               }}
@@ -785,7 +785,7 @@ export default function ImportQueueModal({
                           <div style={{ marginTop: 10 }}>
                             <div
                               style={{
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 11,
                                 fontWeight: 800,
                                 color: labelText,
@@ -808,7 +808,7 @@ export default function ImportQueueModal({
                                 borderRadius: 8,
                                 padding: '9px 12px',
                                 color: inputText,
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 13,
                                 outline: 'none',
                               }}
@@ -818,7 +818,7 @@ export default function ImportQueueModal({
                           <div style={{ marginTop: 10 }}>
                             <div
                               style={{
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 11,
                                 fontWeight: 800,
                                 color: labelText,
@@ -842,7 +842,7 @@ export default function ImportQueueModal({
                                 borderRadius: 8,
                                 padding: '9px 12px',
                                 color: inputText,
-                                fontFamily: "'DM Sans', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 13,
                                 outline: 'none',
                                 resize: 'none',
@@ -871,7 +871,7 @@ export default function ImportQueueModal({
                                 borderRadius: 10,
                                 padding: '10px 14px',
                                 cursor: 'pointer',
-                                fontFamily: "'Bebas Neue', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 16,
                               }}
                             >
@@ -891,7 +891,7 @@ export default function ImportQueueModal({
                                 borderRadius: 10,
                                 padding: '10px 16px',
                                 cursor: approvingId === i.id ? 'default' : 'pointer',
-                                fontFamily: "'Bebas Neue', sans-serif",
+                                fontFamily: "'Inter', sans-serif",
                                 fontSize: 16,
                                 letterSpacing: 1,
                               }}

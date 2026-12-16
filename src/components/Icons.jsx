@@ -16,6 +16,20 @@ function Svg({ size = 20, children }) {
   )
 }
 
+const LOCKUP_SRC = '/brand/findcarmeets-lockup.png'
+const LOCKUP_DARK_SRC = '/brand/findcarmeets-lockup-dark.png'
+
+export function BrandLockup({ width = 140, tone = 'onLight' }) {
+  return (
+    <img
+      src={tone === 'onDark' ? LOCKUP_DARK_SRC : LOCKUP_SRC}
+      alt="FindCarMeets.com Meet Map"
+      width={width}
+      style={{ width, height: 'auto', display: 'block', background: 'transparent' }}
+    />
+  )
+}
+
 export function LogoMark({ size = 28 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">

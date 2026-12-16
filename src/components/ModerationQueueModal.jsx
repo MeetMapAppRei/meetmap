@@ -61,7 +61,7 @@ export default function ModerationQueueModal({
           <div>
             <div
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
                 color: ACCENT,
@@ -69,7 +69,7 @@ export default function ModerationQueueModal({
             >
               MODERATION QUEUE
             </div>
-            <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: textMuted }}>
+            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: textMuted }}>
               {loading
                 ? 'Loading…'
                 : `${pendingCount} pending report${pendingCount === 1 ? '' : 's'}`}
@@ -97,7 +97,7 @@ export default function ModerationQueueModal({
                 textAlign: 'center',
                 padding: '36px 10px',
                 color: textMuted,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
               }}
             >
               No pending reports.
@@ -149,7 +149,7 @@ export default function ModerationQueueModal({
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div
                           style={{
-                            fontFamily: "'DM Sans', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 14,
                             fontWeight: 900,
                             color: t.text,
@@ -163,7 +163,7 @@ export default function ModerationQueueModal({
                         <div
                           style={{
                             marginTop: 4,
-                            fontFamily: "'DM Sans', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 12,
                             color: textMuted,
                           }}
@@ -176,7 +176,7 @@ export default function ModerationQueueModal({
                         <div
                           style={{
                             marginTop: 4,
-                            fontFamily: "'DM Sans', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 11,
                             color: textMuted,
                           }}
@@ -186,7 +186,7 @@ export default function ModerationQueueModal({
                         <div
                           style={{
                             marginTop: 8,
-                            fontFamily: "'DM Sans', sans-serif",
+                            fontFamily: "'Inter', sans-serif",
                             fontSize: 11,
                             color: '#FF8A5C',
                             fontWeight: 800,
@@ -203,7 +203,7 @@ export default function ModerationQueueModal({
                       <div
                         style={{
                           marginTop: 10,
-                          fontFamily: "'DM Sans', sans-serif",
+                          fontFamily: "'Inter', sans-serif",
                           fontSize: 12,
                           color: isLight ? '#555' : '#ddd',
                           lineHeight: 1.45,
@@ -233,7 +233,7 @@ export default function ModerationQueueModal({
                           borderRadius: 10,
                           padding: '10px 14px',
                           cursor: resolvingReportId === r.id ? 'default' : 'pointer',
-                          fontFamily: "'Bebas Neue', sans-serif",
+                          fontFamily: "'Inter', sans-serif",
                           fontSize: 16,
                           letterSpacing: 1,
                         }}
@@ -250,7 +250,7 @@ export default function ModerationQueueModal({
                           borderRadius: 10,
                           padding: '10px 14px',
                           cursor: resolvingReportId === r.id ? 'default' : 'pointer',
-                          fontFamily: "'Bebas Neue', sans-serif",
+                          fontFamily: "'Inter', sans-serif",
                           fontSize: 16,
                           letterSpacing: 1,
                         }}

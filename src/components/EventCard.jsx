@@ -98,7 +98,7 @@ export default function EventCard({
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
             <span
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 10,
                 fontWeight: 700,
                 background: color + '22',
@@ -114,7 +114,7 @@ export default function EventCard({
             {event.featured && (
               <span
                 style={{
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 10,
                   fontWeight: 700,
                   background: t.accentWash,
@@ -130,7 +130,7 @@ export default function EventCard({
             {statusMeta && (
               <span
                 style={{
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 10,
                   fontWeight: 700,
                   background: statusMeta.bg,
@@ -156,7 +156,7 @@ export default function EventCard({
               color: saved ? t.accentSoft : t.muted,
               borderRadius: 999,
               padding: '2px 8px',
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 10,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -168,9 +168,10 @@ export default function EventCard({
 
         <div
           style={{
-            fontFamily: "'Bebas Neue', sans-serif",
-            fontSize: 21,
-            letterSpacing: 1,
+            fontFamily: "'Inter', sans-serif",
+            fontSize: 18,
+            fontWeight: 800,
+            letterSpacing: '-0.02em',
             marginBottom: showPoster ? 2 : 4,
             lineHeight: 1.1,
             color: t.text,
@@ -185,7 +186,7 @@ export default function EventCard({
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               color: t.muted,
               marginBottom: 4,
@@ -230,7 +231,7 @@ export default function EventCard({
 
         <div
           style={{
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 12,
             color: t.secondary,
             marginBottom: 4,
@@ -241,7 +242,7 @@ export default function EventCard({
 
         <div
           style={{
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 12,
             color: t.muted,
             marginBottom: event.tags?.length ? 8 : 0,
@@ -263,7 +264,7 @@ export default function EventCard({
         {event.latest_update_message && (
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               color: t.accentText,
               marginBottom: 8,
@@ -285,7 +286,7 @@ export default function EventCard({
                   display: 'inline-block',
                   padding: '2px 9px',
                   borderRadius: 20,
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 11,
                   fontWeight: 600,
                   border: `1px solid ${color}33`,
@@ -305,7 +306,7 @@ export default function EventCard({
             {goingCount > 0 && (
               <span
                 style={{
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 11,
                   fontWeight: 700,
                   color: t.secondary,
@@ -320,7 +321,7 @@ export default function EventCard({
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 color: t.accentText,
                 border: `1px solid ${t.radiusBorder}`,
@@ -333,7 +334,7 @@ export default function EventCard({
             </a>
             <div
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 color: t.secondary,
               }}

@@ -94,7 +94,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
           <div>
             <div
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 22,
                 letterSpacing: 1.8,
                 color: ACCENT,
@@ -102,7 +102,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
             >
               REPORT EVENT
             </div>
-            <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: textMuted }}>
+            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: textMuted }}>
               {success ? 'Thanks for helping keep MeetMap clean.' : 'Tell us what’s wrong.'}
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
                 color: isLight ? '#B00020' : '#FF6060',
                 borderRadius: 10,
                 padding: '10px 12px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 lineHeight: 1.4,
               }}
@@ -142,7 +142,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
 
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 11,
               fontWeight: 900,
               color: textMuted,
@@ -164,7 +164,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
               borderRadius: 10,
               padding: '10px 12px',
               color: inputText,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
               outline: 'none',
             }}
@@ -179,7 +179,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
           <div
             style={{
               marginTop: 12,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 11,
               fontWeight: 900,
               color: textMuted,
@@ -203,7 +203,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
               borderRadius: 10,
               padding: '10px 12px',
               color: inputText,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
               outline: 'none',
               resize: 'none',
@@ -229,7 +229,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
                 borderRadius: 10,
                 padding: '10px 14px',
                 cursor: submitting ? 'default' : 'pointer',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
               }}
             >
@@ -245,7 +245,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
                 borderRadius: 10,
                 padding: '10px 16px',
                 cursor: submitting || success ? 'default' : 'pointer',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1,
               }}
@@ -258,7 +258,7 @@ export default function ReportEventModal({ event, user, onAuthNeeded, onClose, o
             <div
               style={{
                 marginTop: 10,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 color: textMuted,
               }}

@@ -47,8 +47,8 @@ function useDesktopLayout() {
   return isDesktop
 }
 
-const bebas = "'Bebas Neue', 'Impact', sans-serif"
-const dm = "'DM Sans', sans-serif"
+const bebas = "'Inter', sans-serif"
+const dm = "'Inter', sans-serif"
 
 /**
  * @param {object} props

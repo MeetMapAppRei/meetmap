@@ -1,6 +1,7 @@
 import { formatEventTime } from './formatEventTime'
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 export const dateKeyLocal = (date) => {
   if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return ''
@@ -29,30 +30,35 @@ export const eventTimeHour = (timeStr) => {
   return hour
 }
 
+const calendarLabel = (dateKey) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return ''
+  const parsed = new Date(`${dateKey}T12:00:00`)
+  if (!Number.isFinite(parsed.getTime())) return ''
+  const month = MONTHS[parsed.getMonth()] || ''
+  return month ? `${month} ${parsed.getDate()}` : ''
+}
+
 /**
  * Card/detail date line. `event.date` is a local YYYY-MM-DD key, not a UTC instant.
- * Today before noon: "TODAY • 8:00 AM". Today from noon on, or today with no parseable
- * morning time: "TONIGHT • 7:30 PM". Other days: "SAT • 8:00 AM".
+ * Today before noon: "TODAY • DEC 15 • 8:00 AM". Today from noon on, or today with
+ * no parseable morning time: "TONIGHT • DEC 15 • 7:30 PM". Other days: "SAT • DEC 20 • 8:00 AM".
  */
 export function formatEventWhen(event, now = new Date()) {
   const dateKey = String(event?.date || '')
   const timeLabel = formatEventTime(event?.time)
   const today = dateKeyLocal(now)
+  const dateLabel = calendarLabel(dateKey)
   if (dateKey && dateKey === today) {
     const hour = eventTimeHour(event?.time)
     const head = timeLabel && hour != null && hour < 12 ? 'TODAY' : timeLabel ? 'TONIGHT' : 'TODAY'
-    return {
-      text: timeLabel ? `${head} • ${timeLabel}` : head,
-      isToday: true,
-    }
+    const parts = [head, dateLabel, timeLabel].filter(Boolean)
+    return { text: parts.join(' • '), isToday: true }
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+  if (!dateLabel) {
     return { text: timeLabel, isToday: false }
   }
   const parsed = new Date(`${dateKey}T12:00:00`)
   const day = WEEKDAYS[parsed.getDay()] || ''
-  return {
-    text: timeLabel ? `${day} • ${timeLabel}` : day,
-    isToday: false,
-  }
+  const parts = [day, dateLabel, timeLabel].filter(Boolean)
+  return { text: parts.join(' • '), isToday: false }
 }

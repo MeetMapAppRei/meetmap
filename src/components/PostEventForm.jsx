@@ -26,6 +26,7 @@ import { compressImageForUpload, compressImageForUploadUnder } from '../lib/comp
 import { eventsLikelyDuplicatePair } from '../lib/eventDedupe'
 import { makeClientUuid } from '../lib/clientUuid'
 import { savePostPrefill, loadAndConsumePostPrefill, clearPostPrefill } from '../lib/postPrefill'
+import { preferUpcomingDate } from '../lib/eventSchedule'
 
 function isTransientNetworkError(e) {
   const name = String(e?.name || '')
@@ -102,17 +103,17 @@ function isCapacitorNative() {
 }
 
 function normalizeFlyerDates(info) {
+  const clean = (value) => {
+    const next = preferUpcomingDate(value)
+    return /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : ''
+  }
   const raw = info?.dates
   if (Array.isArray(raw) && raw.length) {
-    const list = [
-      ...new Set(
-        raw.map((d) => String(d ?? '').trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)),
-      ),
-    ].sort()
+    const list = [...new Set(raw.map(clean).filter(Boolean))].sort()
     if (list.length) return list
   }
-  const one = String(info?.date ?? '').trim()
-  return /^\d{4}-\d{2}-\d{2}$/.test(one) ? [one] : []
+  const one = clean(info?.date)
+  return one ? [one] : []
 }
 
 function formatIsoDateLabel(iso) {
@@ -201,7 +202,7 @@ const S = {
     animation: 'slideUp 0.3s ease',
   },
   label: {
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 11,
     color: dark.muted,
     letterSpacing: 1,
@@ -216,7 +217,7 @@ const S = {
     borderRadius: 8,
     padding: '11px 13px',
     color: dark.text,
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 14,
     outline: 'none',
     marginBottom: 14,
@@ -229,7 +230,7 @@ const S = {
     borderRadius: 8,
     padding: '11px 13px',
     color: dark.text,
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 14,
     outline: 'none',
     marginBottom: 14,
@@ -597,7 +598,7 @@ export default function PostEventForm({ onClose, onPosted }) {
   }
   const closeColor = isLight ? '#666' : '#555'
   const missingHintStyle = {
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 11,
     color: '#FF6060',
     marginTop: -6,
@@ -631,7 +632,7 @@ export default function PostEventForm({ onClose, onPosted }) {
     borderRadius: 8,
     padding: '10px 14px',
     marginBottom: 14,
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 13,
     color: isLight ? '#B00020' : '#FF6060',
   }
@@ -1073,7 +1074,7 @@ export default function PostEventForm({ onClose, onPosted }) {
         >
           <div
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 26,
               letterSpacing: 2,
               color: ACCENT,
@@ -1103,7 +1104,7 @@ export default function PostEventForm({ onClose, onPosted }) {
               borderRadius: 8,
               padding: '10px 12px',
               marginBottom: 14,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
               color: isLight ? '#1B5E20' : '#7CFF6B',
               display: 'flex',
@@ -1162,7 +1163,7 @@ export default function PostEventForm({ onClose, onPosted }) {
           <div style={{ minWidth: 0 }}>
             <div
               style={{
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 16,
                 letterSpacing: 1.5,
                 color: flyerSuccess ? '#7CFF6B' : ACCENT,
@@ -1177,7 +1178,7 @@ export default function PostEventForm({ onClose, onPosted }) {
             </div>
             <div
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 color: geocodeText,
                 marginTop: 2,
@@ -1242,9 +1243,7 @@ export default function PostEventForm({ onClose, onPosted }) {
           ) : (
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 28, marginBottom: 4 }}>📸</div>
-              <div
-                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: geocodeText }}
-              >
+              <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: geocodeText }}>
                 Tap to add a photo
               </div>
             </div>
@@ -1303,7 +1302,7 @@ export default function PostEventForm({ onClose, onPosted }) {
         />
         <div
           style={{
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 11,
             marginBottom: 12,
             minHeight: 16,
@@ -1430,7 +1429,7 @@ export default function PostEventForm({ onClose, onPosted }) {
                         setMissingFields((prev) => prev.filter((k) => k !== 'date'))
                     }}
                     style={{
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 13,
                       padding: '8px 12px',
                       borderRadius: 8,
@@ -1447,7 +1446,7 @@ export default function PostEventForm({ onClose, onPosted }) {
             </div>
             <div
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 color: geocodeText,
                 marginTop: 8,
@@ -1468,7 +1467,7 @@ export default function PostEventForm({ onClose, onPosted }) {
               }}
               style={{
                 marginTop: 10,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 13,
                 fontWeight: 600,
                 padding: '10px 14px',
@@ -1506,7 +1505,7 @@ export default function PostEventForm({ onClose, onPosted }) {
               border: 'none',
               borderRadius: 10,
               padding: 14,
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 20,
               letterSpacing: 2,
               cursor: loading || scanning ? 'default' : 'pointer',

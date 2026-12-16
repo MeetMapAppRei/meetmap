@@ -48,7 +48,14 @@ import {
 import AuthModal from './components/AuthModal'
 import NotificationSettingsModal from './components/NotificationSettingsModal'
 import AppSettingsModal from './components/AppSettingsModal'
-import { IconList, IconMap, IconSearch, IconSettings, IconUser, LogoMark } from './components/Icons'
+import {
+  BrandLockup,
+  IconList,
+  IconMap,
+  IconSearch,
+  IconSettings,
+  IconUser,
+} from './components/Icons'
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   normalizeNotificationPreferences,
@@ -1819,7 +1826,7 @@ function AppInner() {
     <div
       className="meetmap-app-shell"
       style={{
-        fontFamily: "'Bebas Neue', 'Impact', sans-serif",
+        fontFamily: "'Inter', sans-serif",
         background: t.page,
         minHeight: '100dvh',
         color: t.text,
@@ -1831,7 +1838,7 @@ function AppInner() {
       }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body, #root { width: 100%; min-height: 100%; }
         body { margin: 0; overflow-x: hidden; background: ${t.page}; }
@@ -1895,12 +1902,14 @@ function AppInner() {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <LogoMark size={28} />
-              <span style={{ fontSize: 26, letterSpacing: 3, color: t.text }}>MEET MAP</span>
+              <BrandLockup
+                width={isPhoneViewport ? 132 : 156}
+                tone={isLight ? 'onLight' : 'onDark'}
+              />
             </div>
             <div
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 10,
                 color: t.secondary,
                 letterSpacing: 1,
@@ -1925,7 +1934,7 @@ function AppInner() {
               {upcomingCount} UPCOMING EVENTS
               <span
                 style={{
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 10,
                   fontWeight: 600,
                   letterSpacing: 0.6,
@@ -1960,7 +1969,7 @@ function AppInner() {
           >
             {user ? (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: t.muted }}>
+                <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: t.muted }}>
                   {user.user_metadata?.username || user.email?.split('@')[0]}
                 </div>
                 <button
@@ -1971,7 +1980,7 @@ function AppInner() {
                     borderRadius: 6,
                     padding: '5px 8px',
                     color: t.muted,
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 11,
                     cursor: 'pointer',
                   }}
@@ -1988,7 +1997,7 @@ function AppInner() {
                   borderRadius: 8,
                   padding: '7px 10px',
                   color: t.accent,
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 14,
                   letterSpacing: 1.2,
                   cursor: 'pointer',
@@ -2026,7 +2035,7 @@ function AppInner() {
                   borderRadius: 8,
                   padding: '7px 9px',
                   color: t.iconText,
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 11,
                   cursor: 'pointer',
                   fontWeight: 800,
@@ -2046,7 +2055,7 @@ function AppInner() {
                   borderRadius: 8,
                   padding: '7px 9px',
                   color: t.iconText,
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 11,
                   cursor: 'pointer',
                   fontWeight: 800,
@@ -2066,7 +2075,7 @@ function AppInner() {
                   borderRadius: 8,
                   padding: '7px 9px',
                   color: t.iconText,
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 11,
                   cursor: 'pointer',
                   fontWeight: 800,
@@ -2085,7 +2094,7 @@ function AppInner() {
                 border: 'none',
                 borderRadius: 8,
                 padding: '8px 10px',
-                fontFamily: "'Bebas Neue', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 14,
                 letterSpacing: 1.2,
                 cursor: 'pointer',
@@ -2122,7 +2131,7 @@ function AppInner() {
               borderRadius: 8,
               padding: '9px 12px 9px 33px',
               color: t.text,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
             }}
           />
@@ -2159,7 +2168,7 @@ function AppInner() {
               borderColor: filterType === 'all' ? t.accent : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -2190,7 +2199,7 @@ function AppInner() {
                 borderColor: nearMeOnly ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: nearMeLoading ? 'wait' : 'pointer',
@@ -2219,7 +2228,7 @@ function AppInner() {
               borderColor: dateQuick === 'tonight' ? t.accent : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -2245,7 +2254,7 @@ function AppInner() {
               borderColor: dateQuick === 'weekend' ? t.accent : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -2270,7 +2279,7 @@ function AppInner() {
                 borderColor: thisWeekOnly ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -2323,7 +2332,7 @@ function AppInner() {
                       background:
                         thisWeekOnly && thisWeekDay === day.value ? t.selectedMenu : 'transparent',
                       color: t.menuText,
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 12,
                       fontWeight: thisWeekOnly && thisWeekDay === day.value ? 700 : 500,
                       cursor: 'pointer',
@@ -2350,7 +2359,7 @@ function AppInner() {
                       padding: '8px 10px',
                       background: 'transparent',
                       color: t.muted,
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 12,
                       cursor: 'pointer',
                     }}
@@ -2375,7 +2384,7 @@ function AppInner() {
                 borderColor: filterType !== 'all' ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -2418,7 +2427,7 @@ function AppInner() {
                       padding: '8px 10px',
                       background: filterType === type.value ? t.selectedMenu : 'transparent',
                       color: t.menuText,
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 12,
                       fontWeight: filterType === type.value ? 700 : 500,
                       cursor: 'pointer',
@@ -2445,7 +2454,7 @@ function AppInner() {
                 borderColor: sortChecks.nearest || sortChecks.latest ? t.accent : filterChipBorder,
                 borderRadius: 20,
                 padding: '5px 13px',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -2481,7 +2490,7 @@ function AppInner() {
                       padding: '7px 8px',
                       borderRadius: 8,
                       cursor: 'pointer',
-                      fontFamily: "'DM Sans', sans-serif",
+                      fontFamily: "'Inter', sans-serif",
                       fontSize: 13,
                       fontWeight: 600,
                       color: t.menuText,
@@ -2499,7 +2508,7 @@ function AppInner() {
                 <div
                   style={{
                     padding: '6px 8px 2px',
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 11,
                     lineHeight: 1.4,
                     color: t.muted,
@@ -2520,7 +2529,7 @@ function AppInner() {
               borderColor: showSavedOnly ? t.accent : filterChipBorder,
               borderRadius: 20,
               padding: '5px 13px',
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -2545,7 +2554,7 @@ function AppInner() {
               background: t.accentWashStrong,
               color: t.accentText,
               boxShadow: `0 8px 22px ${isLight ? '#00000012' : '#00000055'}`,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               fontWeight: 700,
               letterSpacing: 0.5,
@@ -2581,7 +2590,7 @@ function AppInner() {
                 border: `1px solid ${t.radiusBorder}`,
                 background: t.radiusPanel,
                 color: t.accentText,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 14,
                 fontWeight: 900,
                 lineHeight: 1,
@@ -2597,7 +2606,7 @@ function AppInner() {
         {nearMeError && (
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               color: '#FF9944',
               marginTop: 6,
@@ -2644,7 +2653,7 @@ function AppInner() {
         >
           {loading ? (
             <div style={{ textAlign: 'center', padding: '60px 0', color: t.muted }}>
-              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13 }}>
+              <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 13 }}>
                 Loading events...
               </div>
             </div>
@@ -2652,7 +2661,7 @@ function AppInner() {
             <div style={{ textAlign: 'center', padding: '60px 20px' }}>
               <div
                 style={{
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 22,
                   color: t.accent,
                   letterSpacing: 1,
@@ -2663,7 +2672,7 @@ function AppInner() {
               </div>
               <div
                 style={{
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 13,
                   color: t.muted,
                   marginBottom: 12,
@@ -2674,7 +2683,7 @@ function AppInner() {
               {loadErrorMessage && (
                 <div
                   style={{
-                    fontFamily: "'DM Sans', sans-serif",
+                    fontFamily: "'Inter', sans-serif",
                     fontSize: 12,
                     color: '#B00020',
                     marginBottom: 16,
@@ -2696,7 +2705,7 @@ function AppInner() {
                   border: 'none',
                   borderRadius: 8,
                   padding: '10px 24px',
-                  fontFamily: "'Bebas Neue', sans-serif",
+                  fontFamily: "'Inter', sans-serif",
                   fontSize: 16,
                   letterSpacing: 1,
                   cursor: 'pointer',
@@ -2714,9 +2723,7 @@ function AppInner() {
                     ? 'NO POSTS YET'
                     : 'NO EVENTS YET'}
               </div>
-              <div
-                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: t.secondary }}
-              >
+              <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: t.secondary }}>
                 {eventsHiddenByClientFilters > 0 ? (
                   <>
                     {eventsHiddenByClientFilters} event
@@ -2749,7 +2756,7 @@ function AppInner() {
                   <div style={{ marginBottom: 4 }}>
                     <div
                       style={{
-                        fontFamily: "'DM Sans', sans-serif",
+                        fontFamily: "'Inter', sans-serif",
                         fontSize: 11,
                         color: t.accent,
                         letterSpacing: 2,
@@ -2772,7 +2779,7 @@ function AppInner() {
                       ))}
                     <div
                       style={{
-                        fontFamily: "'DM Sans', sans-serif",
+                        fontFamily: "'Inter', sans-serif",
                         fontSize: 11,
                         color: t.secondary,
                         letterSpacing: 2,
@@ -2847,7 +2854,7 @@ function AppInner() {
             <span style={{ display: 'inline-flex', lineHeight: 0 }}>{nav.icon}</span>
             <span
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 10,
                 fontWeight: 600,
                 letterSpacing: 1,

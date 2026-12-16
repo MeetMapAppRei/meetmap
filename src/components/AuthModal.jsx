@@ -32,7 +32,7 @@ const S = {
     borderRadius: 10,
     padding: '12px 14px',
     color: dark.text,
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 14,
     outline: 'none',
     marginBottom: 12,
@@ -45,7 +45,7 @@ const S = {
     border: 'none',
     borderRadius: 10,
     padding: 14,
-    fontFamily: "'Bebas Neue', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 20,
     letterSpacing: 2,
     cursor: 'pointer',
@@ -57,7 +57,7 @@ const S = {
     borderRadius: 8,
     padding: '10px 14px',
     marginBottom: 12,
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 13,
     color: '#FF6060',
   },
@@ -67,7 +67,7 @@ const S = {
     borderRadius: 8,
     padding: '10px 14px',
     marginBottom: 12,
-    fontFamily: "'DM Sans', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     fontSize: 13,
     color: '#60FF90',
   },
@@ -202,7 +202,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }) {
         >
           <div
             style={{
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 28,
               letterSpacing: 2,
               color: ACCENT,
@@ -249,7 +249,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }) {
         {mode === 'new-password' && (
           <div
             style={{
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 13,
               color: helperText,
               marginBottom: 12,
@@ -293,7 +293,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }) {
             <span
               onClick={() => switchMode('reset')}
               style={{
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 color: helperText,
                 cursor: 'pointer',
@@ -315,7 +315,7 @@ export default function AuthModal({ onClose, initialMode = 'login' }) {
 
         <div
           style={{
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 13,
             color: helperText,
             textAlign: 'center',

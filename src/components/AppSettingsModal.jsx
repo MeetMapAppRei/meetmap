@@ -28,7 +28,7 @@ function ChoiceRow({ label, description, selected, onSelect, isLight, name = 'di
         <span
           style={{
             display: 'block',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 14,
             fontWeight: 700,
             color: t.text,
@@ -41,7 +41,7 @@ function ChoiceRow({ label, description, selected, onSelect, isLight, name = 'di
             style={{
               display: 'block',
               marginTop: 4,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 12,
               lineHeight: 1.45,
               color: t.muted,
@@ -113,7 +113,7 @@ export default function AppSettingsModal({
             id="app-settings-title"
             style={{
               margin: 0,
-              fontFamily: "'Bebas Neue', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 28,
               letterSpacing: 1.5,
               color: t.text,
@@ -142,7 +142,7 @@ export default function AppSettingsModal({
         <div
           style={{
             marginBottom: 8,
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 11,
             letterSpacing: 1.2,
             textTransform: 'uppercase',
@@ -182,7 +182,7 @@ export default function AppSettingsModal({
               border: `1px solid ${t.border}`,
               borderRadius: 10,
               padding: 12,
-              fontFamily: "'DM Sans', sans-serif",
+              fontFamily: "'Inter', sans-serif",
               fontSize: 14,
               fontWeight: 700,
               cursor: alertsUnavailable ? 'default' : 'pointer',
@@ -200,7 +200,7 @@ export default function AppSettingsModal({
         <div
           style={{
             margin: '22px 0 8px',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 11,
             letterSpacing: 1.2,
             textTransform: 'uppercase',
@@ -213,7 +213,7 @@ export default function AppSettingsModal({
         <p
           style={{
             margin: '0 0 8px',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 13,
             lineHeight: 1.5,
             color: muted,
@@ -247,7 +247,7 @@ export default function AppSettingsModal({
         <p
           style={{
             margin: '12px 0 0',
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 12,
             color: muted,
           }}
@@ -267,7 +267,7 @@ export default function AppSettingsModal({
             <div
               style={{
                 marginBottom: 8,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
                 letterSpacing: 1.2,
                 textTransform: 'uppercase',
@@ -291,7 +291,7 @@ export default function AppSettingsModal({
                 color: t.onAccent,
                 borderRadius: 10,
                 padding: 12,
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 14,
                 fontWeight: 700,
               }}
@@ -301,7 +301,7 @@ export default function AppSettingsModal({
             <p
               style={{
                 margin: '10px 0 0',
-                fontFamily: "'DM Sans', sans-serif",
+                fontFamily: "'Inter', sans-serif",
                 fontSize: 12,
                 lineHeight: 1.45,
                 color: muted,
@@ -323,7 +323,7 @@ export default function AppSettingsModal({
             border: `1px solid ${t.border}`,
             borderRadius: 10,
             padding: 12,
-            fontFamily: "'DM Sans', sans-serif",
+            fontFamily: "'Inter', sans-serif",
             fontSize: 14,
             fontWeight: 700,
             cursor: 'pointer',
