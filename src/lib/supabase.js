@@ -456,6 +456,7 @@ export const createEvent = async (eventData, userId) => {
 
   const insertRow = { ...enriched, user_id: userId, type: normalizeEventType(enriched?.type) }
   if (insertRow.id == null || insertRow.id === '') delete insertRow.id
+  delete insertRow.featured
 
   const { data, error } = await supabase
     .from('events')
@@ -476,6 +477,7 @@ export const createEvent = async (eventData, userId) => {
 
 export const updateEvent = async (eventId, updates) => {
   const { status, status_note, ...eventUpdates } = updates || {}
+  delete eventUpdates.featured
   if (Object.prototype.hasOwnProperty.call(eventUpdates, 'type')) {
     eventUpdates.type = normalizeEventType(eventUpdates.type)
   }
@@ -1423,6 +1425,33 @@ export const upsertNotificationPreferences = async (userId, prefs = {}) => {
     .upsert([payload], { onConflict: 'user_id' })
     .select(
       'user_id, reminders_enabled, event_updates_enabled, reminder_24h_enabled, reminder_2h_enabled, created_at, updated_at',
+    )
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** True when the signed-in account is a moderation admin. */
+export async function fetchIsModerationAdmin(userId) {
+  const id = String(userId || '').trim()
+  if (!id) return false
+  const { data, error } = await supabase
+    .from('moderation_admins')
+    .select('user_id')
+    .eq('user_id', id)
+    .maybeSingle()
+  if (error) return false
+  return Boolean(data?.user_id)
+}
+
+/** Admin-only featured pin toggle. Generic event edits cannot change this flag. */
+export const setEventFeatured = async (eventId, featured) => {
+  const { data, error } = await supabase
+    .from('events')
+    .update({ featured: Boolean(featured) })
+    .eq('id', eventId)
+    .select(
+      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at, event_attendees(count)',
     )
     .single()
   if (error) throw error

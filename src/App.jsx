@@ -2965,6 +2965,7 @@ function AppInner() {
             setEvents((prev) => prev.filter((e) => e.id !== id))
             closeSelectedEvent()
           }}
+          canFeaturePinHint={canAccessImports}
         />
       )}
 

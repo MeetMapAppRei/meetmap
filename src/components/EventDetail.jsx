@@ -3,6 +3,8 @@ import {
   fetchComments,
   postComment,
   updateEvent,
+  setEventFeatured,
+  fetchIsModerationAdmin,
   uploadEventPhoto,
   supabase,
   createEventUpdate,
@@ -487,6 +489,7 @@ export default function EventDetail({
   onPrevious,
   onNext,
   eventPosition,
+  canFeaturePinHint = false,
 }) {
   const { user } = useAuth()
   const { isLight } = useTheme()
@@ -511,6 +514,8 @@ export default function EventDetail({
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false)
   const [engagement, setEngagement] = useState(null)
   const [featuring, setFeaturing] = useState(false)
+  const [isModerationAdmin, setIsModerationAdmin] = useState(false)
+  const canFeaturePin = Boolean(canFeaturePinHint || isModerationAdmin)
   const bottomRef = useRef()
   const coordRepairRef = useRef(null)
   const touchStartRef = useRef(null)
@@ -568,11 +573,25 @@ export default function EventDetail({
     }
   }, [event?.id, isOwner])
 
+  useEffect(() => {
+    let cancelled = false
+    if (!user?.id) {
+      setIsModerationAdmin(false)
+      return undefined
+    }
+    fetchIsModerationAdmin(user.id).then((ok) => {
+      if (!cancelled) setIsModerationAdmin(ok)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
   const toggleFeatured = async () => {
-    if (!event?.id || featuring) return
+    if (!event?.id || featuring || !canFeaturePin) return
     setFeaturing(true)
     try {
-      const updated = await updateEvent(event.id, { featured: !event.featured })
+      const updated = await setEventFeatured(event.id, !event.featured)
       const next = { ...event, ...updated }
       setEvent(next)
       onUpdated?.(next)
@@ -1435,6 +1454,30 @@ export default function EventDetail({
             )}
           </div>
 
+          {canFeaturePin && (
+            <div style={{ marginBottom: 16 }}>
+              <button
+                type="button"
+                onClick={toggleFeatured}
+                disabled={featuring}
+                style={{
+                  width: '100%',
+                  background: event.featured ? t.accentWash : 'transparent',
+                  color: t.accentText,
+                  border: `1px solid ${t.accent}`,
+                  borderRadius: 10,
+                  padding: '10px',
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: featuring ? 'default' : 'pointer',
+                }}
+              >
+                {event.featured ? 'Remove featured pin' : 'Feature this pin'}
+              </button>
+            </div>
+          )}
+
           {/* Owner controls: Edit + Delete */}
           {isOwner && (
             <div style={{ marginBottom: 24 }}>
@@ -1450,26 +1493,6 @@ export default function EventDetail({
                   {engagement.opens} opens · {engagement.directions} direction taps
                 </div>
               )}
-              <button
-                type="button"
-                onClick={toggleFeatured}
-                disabled={featuring}
-                style={{
-                  width: '100%',
-                  marginBottom: 10,
-                  background: event.featured ? t.accentWash : 'transparent',
-                  color: t.accentText,
-                  border: `1px solid ${t.accent}`,
-                  borderRadius: 10,
-                  padding: '10px',
-                  fontFamily: "'Inter', sans-serif",
-                  fontSize: 14,
-                  fontWeight: 700,
-                  cursor: featuring ? 'default' : 'pointer',
-                }}
-              >
-                {event.featured ? 'Remove featured pin' : 'Feature this pin'}
-              </button>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button
                   onClick={() => {
