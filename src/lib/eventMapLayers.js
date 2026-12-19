@@ -1,4 +1,5 @@
 import { ACCENT, TYPE_COLORS } from './themePalette'
+import { effectiveType } from './eventDisplay.mjs'
 
 const SOURCE_ID = 'meetmap-events'
 const PROMO_SOURCE_ID = 'meetmap-promoted'
@@ -27,7 +28,7 @@ export function eventsToFeatureCollection(events, { promoted = false } = {}) {
     features.push({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [lng, lat] },
-      properties: { id: String(event.id), type: event.type || 'meet' },
+      properties: { id: String(event.id), type: effectiveType(event) },
     })
   }
   return { type: 'FeatureCollection', features }

@@ -1,5 +1,5 @@
 ---
-description: National Instagram city-search → screenshot → Meetmap posting (no IG engagement)
+description: National Instagram city-search on aj_in_nj86 → screenshot → Meetmap posting
 alwaysApply: true
 ---
 
@@ -7,7 +7,7 @@ alwaysApply: true
 
 Use this when the user asks to **run the national IG event workflow**, **national Instagram → Meetmap flyer workflow**, **search other major cities**, **events nationwide**, **post events from Instagram** (browse-only), or similar.
 
-**Overrides `instagram-event-posting.mdc` social actions** for these runs: do **not** like, follow, repost, comment, or DM.
+**Overrides `instagram-event-posting.mdc` social actions** for these runs: do **not** like, follow, repost, comment, or DM. Search while logged in as **`aj_in_nj86`**. After a flyer from a post is on Meetmap, save that post into the private **On Meetmap** collection, using the same pacing as `instagram-event-posting.mdc`.
 
 **Standing approval:** Same as `standing-approvals.mdc` — full national capture/download/geocode/post pipeline is permanently approved (including CDP `Runtime.evaluate` feed/search/post inspection). Do not re-ask in chat. If Auto-review blocks (including “external account” / “shared-state posting”), retry immediately with `requestSmartModeApproval`; append only truly new action classes to that file.
 
@@ -19,12 +19,15 @@ Use this when the user asks to **run the national IG event workflow**, **nationa
 - Also try: `cars and coffee [city] july 2026`, `[event name] [city]`, etc.
 - Rotate major US cities: LA, Houston, Dallas, Atlanta, Phoenix, Denver, Vegas, Miami, Seattle, Nashville, San Diego, Austin, Charlotte, Cleveland, Chicago, Portland, etc.
 - Prefer CDP `Runtime.evaluate` to harvest `/p/` links + flyer `<img>` URLs from search/feed results, then CDN-download into the national folder (screenshots as fallback).
+- First open `aj_in_nj86` reposts and post eligible flyers that are not already on the map. Reposts replace the @meet.map comment-mention pass. Do this on capture-only national runs as well as post runs, before city search. Do not create a new repost.
 
 ## Event eligibility
 
 Same as `instagram-event-posting.mdc`: public US car/automotive events, **future** dated, with **specific address or venue** on the flyer/caption.
 
-Skip: private/DM-location, TBA location, recurring with no date, past dates, duplicates already on the map, grid-only shots without one clear event.
+Skip: private/DM-location, TBA location, recurring with no date, past dates, dates more than one year out, duplicates already on the map, grid-only shots without one clear event.
+
+Also skip takeovers and street racing (shop / street / intersection takeovers, sideshows, “no rules” or get-back street runs). Example to reject: Sidewayz x Xaysfiles Christmas Shop Takeover, Pelzer, SC, Dec 27, 2026. Car shows, cruise nights, cars and coffee, and sanctioned track events stay eligible. See `instagram-event-posting.mdc`.
 
 ## Screenshots
 

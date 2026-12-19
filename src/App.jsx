@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { readCachedUpcomingEvents, writeCachedUpcomingEvents } from './lib/upcomingEventsBootstrap'
+import { eventMatchesTypeFilter } from './lib/eventDisplay.mjs'
 import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import { AuthProvider } from './lib/AuthContext'
@@ -303,6 +304,7 @@ const WEEKDAY_OPTIONS = [
 const EVENT_TYPE_OPTIONS = [
   { value: 'all', label: 'All Events' },
   { value: 'meet', label: 'Meet' },
+  { value: 'cars and coffee', label: 'Cars & Coffee' },
   { value: 'car show', label: 'Car Show' },
   { value: 'track day', label: 'Track Day' },
   { value: 'cruise', label: 'Cruise' },
@@ -604,12 +606,12 @@ function AppInner() {
   }, [closeSelectedEvent])
 
   const loadEvents = useCallback(async () => {
-    const defaultList = !showPast && filterType === 'all' && !debouncedSearchQuery
+    const defaultList = !showPast && !debouncedSearchQuery
     const hasCache = defaultList && readCachedUpcomingEvents().length > 0
     if (!hasCache) setLoading(true)
     try {
       const data = await fetchEvents(
-        { type: filterType, search: debouncedSearchQuery, showPast },
+        { type: 'all', search: debouncedSearchQuery, showPast },
         (rows) => {
           setEvents(rows || [])
           setLoading(false)
@@ -624,7 +626,7 @@ function AppInner() {
     } finally {
       setLoading(false)
     }
-  }, [filterType, debouncedSearchQuery, showPast])
+  }, [debouncedSearchQuery, showPast])
 
   useEffect(() => {
     loadEvents()
@@ -1092,7 +1094,12 @@ function AppInner() {
     ? baseEvents.filter((e) => String(e?.date || '') < todayKey)
     : baseEvents
 
-  const filteredDedupedEvents = dedupeEventsByLikelyDuplicate(pastFilteredEvents)
+  const typeFilteredEvents =
+    filterType === 'all'
+      ? pastFilteredEvents
+      : pastFilteredEvents.filter((e) => eventMatchesTypeFilter(e, filterType))
+
+  const filteredDedupedEvents = dedupeEventsByLikelyDuplicate(typeFilteredEvents)
 
   const { startKey: thisWeekStartKey, endKey: thisWeekEndKey } = weekRangeKeysLocal()
   const { startKey: weekendStartKey, endKey: weekendEndKey } = weekendRangeKeysLocal()

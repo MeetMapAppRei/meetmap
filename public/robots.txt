@@ -1,5 +1,3 @@
-# Primary host: www (apex redirects here)
+# Mobile app host. The public site is https://www.findcarmeets.com/
 User-agent: *
 Allow: /
-
-Sitemap: https://www.findcarmeets.com/sitemap.xml

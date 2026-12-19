@@ -18,10 +18,15 @@ Use this when the user asks to **post events**, **run the flyer workflow**, **ru
 | **SoCal Car Culture** | http://www.socalcarculture.com/events.html | `python scripts/collect-socal-car-culture.py` | `instagram-events/socal-car-culture-to-post/` |
 | **Car Show Nationals** | https://www.carshownationals.com/ (right-rail state pages + month calendars) | `python scripts/collect-carshownationals.py` (or `--region central` / `npm run collect:csn:central` for CO/UT/NM and nearby) | `instagram-events/carshownationals-to-post/` or `carshownationals-central-to-post/` |
 | **Jersey Shore Car Shows** | https://www.jerseyshorecarshows.com/ (monthly-shows / recently added) | Browser + Wix `static.wixstatic.com` downloads | `instagram-events/jersey-shore-*` |
+| **Motor Texas** | http://www.motortexas.com/flyers/ | `python scripts/collect-motortexas.py` / `npm run collect:motortexas` | `instagram-events/motortexas-to-post/` |
+| **South Texas Car Club** | https://southtexascc.com/schedule | `python scripts/collect-southtexascc.py` / `npm run collect:southtexas` | `instagram-events/southtexascc-to-post/` |
+| **Cool Cruisers** | https://coolcruiserscarclub.com/car-show-calendar/ | `python scripts/collect-coolcruisers.py` / `npm run collect:coolcruisers` | `instagram-events/coolcruisers-to-post/` |
+| **Midwest Region (NCCC)** | https://www.mwregion.com/comp_flyers.html | `python scripts/collect-mwregion.py` / `npm run collect:mwregion` | `instagram-events/mwregion-to-post/` |
+| **Northwest Car Culture** | https://northwestcarculture.com/events/ | `python scripts/collect-northwestcarculture.py` / `npm run collect:nwcc` | `instagram-events/northwestcarculture-to-post/` |
 
 ## How to run (with posting)
 
-1. Collect new unique **future** US flyers from the standing sites (skip weekly recurrences / `CruiseNight_*` / multi-date series). Shortcut: `npm run collect:calendars` (or `collect:socal` / `collect:csn`).
+1. Collect new unique **future** US flyers from the standing sites (skip weekly recurrences / `CruiseNight_*` / multi-date series). Shortcut: `npm run collect:calendars` (or `collect:socal` / `collect:csn` / `collect:motortexas` / `collect:southtexas` / `collect:coolcruisers` / `collect:mwregion` / `collect:nwcc`).
 2. Convert PDFs to JPEG; add a date/city/address banner when the listing has a venue the flyer OCR might miss.
 3. `npx vercel env pull .env.local --environment=production --yes`
 4. `node scripts/post-local-flyers.mjs <staged-folder>`
@@ -32,9 +37,11 @@ Do not re-post flyers already in that staged folder from an earlier run in the s
 
 ## Eligibility (same as IG flyers)
 
-Public US car / bike / truck / motorsport events, future dated, with a specific address or venue. Skip TBA/DM-location, past dates, and duplicates already on Meetmap.
+Public US car / bike / truck / motorsport events, future dated **within one year** (today < date ≤ today+365 days), with a specific address or venue. Skip TBA/DM-location, past dates, dates more than a year out, and duplicates already on Meetmap.
+
+Also skip takeovers and street racing (shop / street / intersection takeovers, sideshows, “no rules” or get-back street runs). Example to reject: Sidewayz x Xaysfiles Christmas Shop Takeover, Pelzer, SC, Dec 27, 2026. Car shows, cruise nights, cars and coffee, and sanctioned track events stay eligible.
 
 ## IG workflow overlap
 
-- **Capture-only** (`run ig workflow` with no post): Instagram feed only.
+- **Capture-only** (`run ig workflow` with no post): `aj_in_nj86` reposts first, then the Instagram feed. Reposts replace the @meet.map comment-mention pass. Standing calendar sites stay on post runs.
 - **Post / capture-and-post / national post / keep going after a post request:** Instagram **plus** these standing calendar sites for new unique flyers.

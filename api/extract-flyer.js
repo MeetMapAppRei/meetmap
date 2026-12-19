@@ -1,3 +1,5 @@
+import { refineExtractedEvent } from '../src/lib/eventDisplay.mjs'
+
 export const config = {
   api: {
     bodyParser: {
@@ -6,7 +8,10 @@ export const config = {
   },
 }
 
-const PROMPT = `Extract car meet event info from this flyer. Return ONLY a JSON object with these fields (no markdown, no explanation):
+function buildFlyerPrompt(now = new Date()) {
+  const today = now.toISOString().slice(0, 10)
+  const year = now.getUTCFullYear()
+  return `Extract car meet event info from this flyer. Return ONLY a JSON object with these fields (no markdown, no explanation):
 {
   "title": "event name",
   "type": "meet|car show|track day|cruise",
@@ -21,7 +26,8 @@ const PROMPT = `Extract car meet event info from this flyer. Return ONLY a JSON 
   "description": "any details about the event",
   "tags": "comma separated tags like JDM, All Makes, etc"
 }
-If a field is not found, use empty string for strings or [] for dates. Today is ${new Date().toISOString().slice(0, 10)}. For dates: list EVERY distinct event date shown on the flyer (multi-day meets, recurring dates, date ranges, or multiple listed days) in "dates" as ISO strings sorted earliest-first. If there is only one date, use a single-element array. Set "date" to the same value as the first/primary date (usually the earliest). For date, convert to YYYY-MM-DD. If no year is shown on the flyer, choose the next future occurrence of that month/day relative to today; never choose a past year unless that past year is explicitly visible on the flyer. If a weekday is visible, prefer the future year where the weekday matches. For time use 24hr format.`
+If a field is not found, use empty string for strings or [] for dates. Today is ${today}. The current year is ${year}. Last year is ${year - 1}. For dates: list EVERY distinct event date shown on the flyer (multi-day meets, recurring dates, date ranges, or multiple listed days) in "dates" as ISO strings sorted earliest-first. If there is only one date, use a single-element array. Set "date" to the same value as the first/primary date (usually the earliest). For date, convert to YYYY-MM-DD. If no four-digit year is shown on the flyer, choose the next future occurrence of that month/day relative to today (usually ${year}). Never output ${year - 1} unless the digits ${year - 1} are printed on the flyer. If a weekday is visible, prefer the future year where the weekday matches. For time use 24hr format. Type rules: use "track day" for drag racing, eighth-mile, autocross, and open track. Use "cruise" for cruise nights and cruise-ins. Use "car show" for car shows. Use "meet" for cars and coffee and other meets. Tags are short separate phrases. Never glue the city, state, or event type into one tag.`
+}
 
 const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-4-6'
 
@@ -31,7 +37,41 @@ const norm = (value) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/** Flyers often omit the year. If the model stamps last year, roll to the next future occurrence. */
+function preferUpcomingDate(iso, now = new Date()) {
+  const raw = String(iso || '').trim()
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw)
+  if (!match) return raw
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const extracted = new Date(Date.UTC(year, month - 1, day))
+  const canonical = `${match[1]}-${match[2]}-${match[3]}`
+  if (
+    extracted.getUTCFullYear() !== year ||
+    extracted.getUTCMonth() !== month - 1 ||
+    extracted.getUTCDate() !== day
+  ) {
+    return raw
+  }
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  if (extracted.getTime() >= todayUtc) return canonical
+  const currentYear = now.getUTCFullYear()
+  if (year !== currentYear - 1) return canonical
+  let nextYear = currentYear
+  let nextUtc = Date.UTC(nextYear, month - 1, day)
+  if (nextUtc < todayUtc) {
+    nextYear += 1
+    nextUtc = Date.UTC(nextYear, month - 1, day)
+  }
+  const daysAhead = (nextUtc - todayUtc) / 86400000
+  if (daysAhead > 370) return canonical
+  const mm = String(month).padStart(2, '0')
+  const dd = String(day).padStart(2, '0')
+  return `${nextYear}-${mm}-${dd}`
+}
 
 function normalizeAnthropicModelId(model) {
   const m = norm(model)
@@ -70,11 +110,11 @@ function normalizeExtractedDates(extracted) {
   let list = []
   if (Array.isArray(raw)) {
     for (const item of raw) {
-      const s = String(item ?? '').trim()
+      const s = preferUpcomingDate(String(item ?? '').trim())
       if (ISO_DATE_RE.test(s) && !list.includes(s)) list.push(s)
     }
   }
-  const single = String(extracted.date ?? '').trim()
+  const single = preferUpcomingDate(String(extracted.date ?? '').trim())
   if (list.length === 0 && ISO_DATE_RE.test(single)) list = [single]
   list.sort()
   const primary = list[0] || (ISO_DATE_RE.test(single) ? single : '')
@@ -106,7 +146,7 @@ function normalizeExtractedType(raw) {
 function normalizeExtracted(extracted) {
   const withDates = normalizeExtractedDates(extracted)
   if (!withDates || typeof withDates !== 'object') return withDates
-  return { ...withDates, type: normalizeExtractedType(withDates.type) }
+  return refineExtractedEvent({ ...withDates, type: normalizeExtractedType(withDates.type) })
 }
 
 const looksLikeUsZip = (s) => /\b\d{5}(?:-\d{4})?\b/.test(String(s || ''))
@@ -290,12 +330,13 @@ export default async function handler(req, res) {
     const reqBody = req.body && typeof req.body === 'object' ? req.body : {}
     const { imageUrl, sourceUrl, imageBase64, mediaType: mediaTypeInput } = reqBody
     const contextText = norm(reqBody.contextText).slice(0, 2000)
+    const flyerPrompt = buildFlyerPrompt()
     const promptWithContext = contextText
-      ? `${PROMPT}
+      ? `${flyerPrompt}
 
 Additional source text from the Instagram caption/OCR/alt text. Use it only when it supports the flyer image and still return the same JSON shape:
 ${contextText}`
-      : PROMPT
+      : flyerPrompt
     correlationId = String(reqBody.correlationId || '').slice(0, 80)
     const withCid = (obj) => (correlationId ? { ...obj, correlationId } : obj)
 
@@ -323,6 +364,7 @@ ${contextText}`
           'x-api-key': apiKey,
           'anthropic-version': '2023-06-01',
         },
+        signal: AbortSignal.timeout(55000),
         body: JSON.stringify({
           model,
           max_tokens: 1000,
@@ -553,6 +595,7 @@ ${contextText}`
         'x-api-key': apiKey,
         'anthropic-version': '2023-06-01',
       },
+      signal: AbortSignal.timeout(55000),
       body: JSON.stringify({
         model,
         max_tokens: 1000,
@@ -595,6 +638,16 @@ ${contextText}`
       console.log('[meetmap]', 'extract-flyer', 'ok', { correlationId, mode: 'url' })
     res.status(200).json(withCid({ extracted: { ...extracted, ...verified } }))
   } catch (e) {
+    if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
+      console.error('extract-flyer timeout:', e, correlationId ? { correlationId } : '')
+      return res
+        .status(503)
+        .json(
+          correlationId
+            ? { error: 'Flyer reading timed out. Try again.', correlationId }
+            : { error: 'Flyer reading timed out. Try again.' },
+        )
+    }
     console.error('extract-flyer error:', e, correlationId ? { correlationId } : '')
     res
       .status(500)

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meet Map Support</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0a0a0a;
+        --card: #111111;
+        --text: #f0f0f0;
+        --muted: #aaaaaa;
+        --accent: #ff6b35;
+        --border: #222222;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f6f6;
+          --card: #ffffff;
+          --text: #111111;
+          --muted: #555555;
+          --border: #e5e5e5;
+        }
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 24px auto;
+        padding: 0 16px 32px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+      }
+      h1,
+      h2 {
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-size: 28px;
+        letter-spacing: 0.02em;
+      }
+      h2 {
+        font-size: 19px;
+        margin-top: 22px;
+      }
+      .brand {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="card">
+        <h1><span class="brand">Meet Map</span> Support</h1>
+        <p class="muted">FindCarMeets.com and the Meet Map apps</p>
+        <p>
+          Meet Map is a live map of car meets, car shows, cruises, and track days. Browse upcoming
+          events, open directions, or post a meet from a flyer.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          Email:
+          <a href="mailto:meetmap0@gmail.com">meetmap0@gmail.com</a><br />
+          Website:
+          <a href="https://www.findcarmeets.com">https://www.findcarmeets.com</a>
+        </p>
+
+        <h2>Account deletion</h2>
+        <p>
+          Signed-in users can delete an account in the app. You can also follow the
+          <a href="/delete-account.html">account deletion page</a>.
+        </p>
+
+        <h2>Privacy</h2>
+        <p>
+          Read the <a href="/privacy-policy.html">privacy policy</a> for what Meet Map collects and
+          how it is used.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

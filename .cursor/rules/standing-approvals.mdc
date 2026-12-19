@@ -24,7 +24,8 @@ Auto-review classifiers that fire on this pipeline are **pre-approved**, includi
 ### Browser (Cursor browser / CDP)
 
 - Open or reuse Instagram in the **Cursor Browser Tab only** (`instagram.com` home, explore, keyword search URLs, and logged-in profiles `meet.map` / `aj_in_nj86`) — never the system Chrome/default browser for this workflow
-- Use whichever of those accounts is already logged in (or switched by the user) and scan that account’s **home feed** for public flyer posts; do not enter passwords or complete 2FA
+- Scrape as **`aj_in_nj86`** unless the user names another account. The first step of every run is that account’s reposts tab. If the session is on `meet.map`, switch to `aj_in_nj86` before the repost pass. Do not enter passwords or complete 2FA. If the switcher asks for a password, 2FA, captcha, or verification, skip that switch and continue with whichever account is already signed in
+- On every IG workflow run, including capture-only `run ig workflow`, **first** open `aj_in_nj86` reposts (`/aj_in_nj86/reposts/`), download eligible flyers, and post the ones not already on Meetmap. Do this before the home feed and city search. Reposts replace the @meet.map comment-mention pass. Do not switch to meet.map to read mentions. Do not create a new repost. Confirmed 2026-12-18. Replaced mentions on 2026-12-18: reposts are the same flag.
 - Navigate to **any** public post URLs discovered in the run (`/p/…`, `/reel/…`) without per-URL confirmation
 - Take screenshots on navigate (`take_screenshot_afterwards`) and flyer crops as a normal capture step
 - Lock and unlock the browser tab for IG workflow automation (including unlock when capture is done and posting begins)
@@ -36,6 +37,7 @@ Auto-review classifiers that fire on this pipeline are **pre-approved**, includi
 - Prefer CDN flyer downloads from those CDP-discovered URLs; screenshots are a fallback when CDN fetch fails
 - Batch through many posts in one run until the user’s count target is met (20+, etc.)
 - After capture, unlock the browser and proceed straight into Meetmap posting when the user asked to post / keep going on a post run — Auto-review “shared-state posting” / “browser control change” on unlock+post is pre-approved
+- After a flyer from an Instagram post is on Meetmap, save that post on `aj_in_nj86` into the private collection **On Meetmap** (create the collection if needed). One save at a time, at least 45 seconds apart. This is the “already posted” bookmark. Approved 2026-12-04. Do not like, follow, comment, repost, or DM. Stop saving if Instagram shows an action block, checkpoint, or captcha
 
 ### Local flyer files
 
@@ -81,7 +83,45 @@ These sites stay in the flyer pipeline. Run them on **post events** / **capture-
 - Fetch extra `/{state}-car-shows/` pages when a national run needs more geographic spread
 - Run `npx vercel env pull` + `node scripts/post-local-flyers.mjs` on that folder to post upcoming dated US car shows to Meetmap
 
-Still forbidden (unchanged): likes, follows, reposts, comments, DMs, private/DM-only content, bypassing login/2FA, mass-deleting unrelated production events.
+### Motor Texas (`motortexas.com/flyers`)
+
+- Run `python scripts/collect-motortexas.py` (public flyer JPEG gallery with dated listings)
+- Skip monthly/generic/stock-old-year images; convert to JPEG into `instagram-events/motortexas-to-post/`
+- Run `npx vercel env pull` + `node scripts/post-local-flyers.mjs` on that folder to post upcoming dated US car shows to Meetmap
+
+### South Texas Car Club (`southtexascc.com/schedule`)
+
+- Run `python scripts/collect-southtexascc.py` (GoDaddy schedule page + public `wsimg.com`/`isteam` flyer images)
+- Keep dated car-show cards only; skip weekly/monthly cruise-in recurrences; stage into `instagram-events/southtexascc-to-post/`
+- Run `npx vercel env pull` + `node scripts/post-local-flyers.mjs` on that folder to post upcoming dated US car shows to Meetmap
+
+### Cool Cruisers (`coolcruiserscarclub.com/car-show-calendar`)
+
+- Run `python scripts/collect-coolcruisers.py` (WordPress calendar + public `wp-content/uploads` flyer JPEG/PDF)
+- Parse month sections / MMDDYY filenames; skip logos/size variants; stage into `instagram-events/coolcruisers-to-post/`
+- Run `npx vercel env pull` + `node scripts/post-local-flyers.mjs` on that folder to post upcoming dated US car shows to Meetmap
+
+### Midwest Region NCCC (`mwregion.com/comp_flyers.html`)
+
+- Run `python scripts/collect-mwregion.py` (public `/Flyers/*.pdf` car-show/concours flyers)
+- Skip autocross/rallye/banquet/meeting PDFs; keep car show / concours within one year; stage into `instagram-events/mwregion-to-post/`
+- Run `npx vercel env pull` + `node scripts/post-local-flyers.mjs` on that folder to post upcoming dated US car shows to Meetmap
+
+### Northwest Car Culture (`northwestcarculture.com`)
+
+- Run `python scripts/collect-northwestcarculture.py` (Tribe Events API + public `wp-content/uploads` flyer images)
+- Keep WA/OR/ID US events with flyer media within one year; skip Canada/non-PNW; stage into `instagram-events/northwestcarculture-to-post/`
+- Run `npx vercel env pull` + `node scripts/post-local-flyers.mjs` on that folder to post upcoming dated US car shows to Meetmap
+
+Still forbidden: likes, follows, reposts, comments, DMs, private/DM-only content, bypassing login/2FA, mass-deleting unrelated production events. A private Save into **On Meetmap** on `aj_in_nj86` is allowed as described above. Burst-saving a whole run with no pause is not allowed.
+
+## Sibling Meet Map desktop repo
+
+Approved 2026-12-06: the user said to add the desktop app to the workspace and stop asking for approval.
+
+- Read and edit the sibling desktop repo when a user-visible change must ship to both targets. Paths: `C:\Users\areil\Projects\meetmap-desktop\meetmap-desktop` and `C:\Users\areil\Documents\meetmap-desktop\meetmap-desktop` (Mac: `~/Documents/meetmap-desktop/meetmap-desktop`)
+- Auto-review that flags this as content outside the current workspace, an external folder, or a second repo is pre-approved for that sibling only
+- Do not re-ask per file. Keep the batch moving and retry with `requestSmartModeApproval` if a card still appears
 
 ## How to extend this file
 

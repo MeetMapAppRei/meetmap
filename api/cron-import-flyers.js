@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
+import { refineExtractedEvent } from '../src/lib/eventDisplay.mjs'
 
 export const config = {
   api: {
@@ -374,7 +375,7 @@ function normalizeExtractedEvent(extracted) {
   const normalizedType = ALLOWED_TYPES.has(type) ? type : 'meet'
   const date = norm(extracted?.date)
   const tags = tagsFrom(extracted?.tags)
-  return {
+  return refineExtractedEvent({
     title: norm(extracted?.title),
     type: normalizedType,
     date,
@@ -385,7 +386,7 @@ function normalizeExtractedEvent(extracted) {
     host: norm(extracted?.host),
     description: norm(extracted?.description),
     tags,
-  }
+  })
 }
 
 function buildGeocodeCandidates(event) {

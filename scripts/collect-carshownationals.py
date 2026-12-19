@@ -8,13 +8,14 @@ import os
 import re
 import time
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import fitz
 from PIL import Image, ImageDraw, ImageFont
 
 TODAY = date.today()
+MAX_DATE = TODAY + timedelta(days=365)
 YEAR = TODAY.year
 REPO = Path(__file__).resolve().parents[1]
 ROOT = REPO / "instagram-events" / "carshownationals"
@@ -226,7 +227,7 @@ def pick_best(
         if is_weekly_series(name):
             continue
         dt = parse_start_date(name)
-        if not dt or dt <= TODAY:
+        if not dt or dt <= TODAY or dt > MAX_DATE:
             continue
         canon = canonical_name(name)
         buckets.setdefault(canon, []).append(u)

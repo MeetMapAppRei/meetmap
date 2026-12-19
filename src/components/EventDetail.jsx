@@ -8,7 +8,10 @@ import {
   createEventUpdate,
   fetchEventUpdates,
   fetchEventById,
+  recordEventEngagement,
+  fetchOwnerEventEngagement,
 } from '../lib/supabase'
+import { displayTags, effectiveType, eventTypeLabel } from '../lib/eventDisplay.mjs'
 import { useAuth } from '../lib/useAuth'
 import { useTheme } from '../lib/useTheme'
 import { getEventQuality } from '../lib/eventQuality'
@@ -506,6 +509,8 @@ export default function EventDetail({
   const [showReport, setShowReport] = useState(false)
   const [expandedPhoto, setExpandedPhoto] = useState(false)
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false)
+  const [engagement, setEngagement] = useState(null)
+  const [featuring, setFeaturing] = useState(false)
   const bottomRef = useRef()
   const coordRepairRef = useRef(null)
   const touchStartRef = useRef(null)
@@ -537,7 +542,7 @@ export default function EventDetail({
     setCalendarMenuOpen(false)
   }, [event?.id, initialEvent])
 
-  const color = TYPE_COLORS[event.type] || TYPE_COLORS.meet
+  const color = TYPE_COLORS[effectiveType(event)] || TYPE_COLORS.meet
   const statusKey = ['active', 'moved', 'delayed', 'canceled'].includes(
     String(event.status || '').toLowerCase(),
   )
@@ -548,6 +553,35 @@ export default function EventDetail({
   const directionsApp = useDirectionsAppPreference()
   const directionsUrl = getDirectionsUrl(event, { app: directionsApp })
   const isOwner = user && event.user_id === user.id
+
+  useEffect(() => {
+    if (!event?.id) return undefined
+    let cancelled = false
+    recordEventEngagement(event.id, 'open').finally(() => {
+      if (cancelled || !isOwner) return
+      fetchOwnerEventEngagement(event.id).then((counts) => {
+        if (!cancelled) setEngagement(counts)
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [event?.id, isOwner])
+
+  const toggleFeatured = async () => {
+    if (!event?.id || featuring) return
+    setFeaturing(true)
+    try {
+      const updated = await updateEvent(event.id, { featured: !event.featured })
+      const next = { ...event, ...updated }
+      setEvent(next)
+      onUpdated?.(next)
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setFeaturing(false)
+    }
+  }
 
   // Fix pins geocoded under country=us when the address is abroad (e.g. White Plains, MD vs Quezon City).
   useEffect(() => {
@@ -916,7 +950,7 @@ export default function EventDetail({
               letterSpacing: 0.5,
             }}
           >
-            {event.type}
+            {eventTypeLabel(event)}
           </span>
           {statusKey !== 'active' && (
             <span
@@ -1095,7 +1129,7 @@ export default function EventDetail({
 
           {event.tags?.length > 0 && (
             <div style={{ marginBottom: 14 }}>
-              {event.tags.map((tag) => (
+              {displayTags(event.tags, 8).map((tag) => (
                 <span
                   key={tag}
                   style={{
@@ -1308,6 +1342,7 @@ export default function EventDetail({
               href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => recordEventEngagement(event.id, 'directions')}
               style={{
                 flex: 1,
                 background: shareBg,
@@ -1403,6 +1438,38 @@ export default function EventDetail({
           {/* Owner controls: Edit + Delete */}
           {isOwner && (
             <div style={{ marginBottom: 24 }}>
+              {engagement && (
+                <div
+                  style={{
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: 13,
+                    color: t.secondary,
+                    marginBottom: 8,
+                  }}
+                >
+                  {engagement.opens} opens · {engagement.directions} direction taps
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={toggleFeatured}
+                disabled={featuring}
+                style={{
+                  width: '100%',
+                  marginBottom: 10,
+                  background: event.featured ? t.accentWash : 'transparent',
+                  color: t.accentText,
+                  border: `1px solid ${t.accent}`,
+                  borderRadius: 10,
+                  padding: '10px',
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: featuring ? 'default' : 'pointer',
+                }}
+              >
+                {event.featured ? 'Remove featured pin' : 'Feature this pin'}
+              </button>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button
                   onClick={() => {

@@ -9,6 +9,7 @@ import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { refineExtractedEvent } from '../src/lib/eventDisplay.mjs'
 
 const ALLOWED_TYPES = new Set(['meet', 'car show', 'track day', 'cruise'])
 
@@ -143,7 +144,7 @@ function normalizeEvent(extracted) {
         .map((t) => norm(t))
         .filter(Boolean)
         .slice(0, 10)
-  return {
+  return refineExtractedEvent({
     title: norm(extracted?.title),
     type: ALLOWED_TYPES.has(type) ? type : 'meet',
     date: norm(extracted?.date),
@@ -156,7 +157,32 @@ function normalizeEvent(extracted) {
     tags,
     lat: extracted?.verified_lat ?? null,
     lng: extracted?.verified_lng ?? null,
-  }
+  })
+}
+
+/** Takeovers and street racing stay off Meetmap. See instagram-event-posting.mdc. */
+function takeoverOrStreetRaceReason(event) {
+  const text = [
+    event.title,
+    event.description,
+    event.location,
+    event.type,
+    event.host,
+    ...(event.tags || []),
+  ]
+    .filter(Boolean)
+    .join(' ')
+  if (/\btake[\s-]?overs?\b/i.test(text)) return 'takeover'
+  if (/\bsideshows?\b/i.test(text)) return 'sideshow'
+  const screened = text
+    .replace(/\bno\s+(street|highway)\s+rac(?:e|es|ing)\b/gi, ' ')
+    .replace(
+      /\b(street|highway)\s+rac(?:e|es|ing)\s+(is\s+)?(not\s+allowed|prohibited|banned)\b/gi,
+      ' ',
+    )
+  if (/\b(street|highway)\s+rac(?:e|es|ing)\b/i.test(screened)) return 'street racing'
+  if (/\bno\s+rules\s+just\s+drive\b/i.test(text)) return 'street racing'
+  return null
 }
 
 function buildGeocodeCandidates(event) {
@@ -302,9 +328,13 @@ function listFlyerFiles(dir) {
 }
 
 const today = new Date().toISOString().slice(0, 10)
+const maxDateObj = new Date()
+maxDateObj.setFullYear(maxDateObj.getFullYear() + 1)
+const maxDate = maxDateObj.toISOString().slice(0, 10)
 const files = listFlyerFiles(folder)
 console.log(`Folder: ${folder}`)
 console.log(`Files: ${files.length}${dryRun ? ' (dry-run)' : ''}`)
+console.log(`Date window: ${today} < date <= ${maxDate}`)
 
 const results = []
 for (const filePath of files) {
@@ -315,7 +345,17 @@ for (const filePath of files) {
     const event = normalizeEvent(extracted)
     if (!event.title) throw new Error('missing title')
     if (!event.date || event.date <= today) throw new Error(`missing or past date (${event.date})`)
+    if (event.date > maxDate) {
+      throw new Error(`date more than 1 year out (${event.date} > ${maxDate})`)
+    }
     if (!event.city) throw new Error('missing city')
+
+    const blocked = takeoverOrStreetRaceReason(event)
+    if (blocked) {
+      console.log(`  skip ${blocked}: ${event.title}`)
+      results.push({ file: name, status: 'skipped', reason: blocked, title: event.title })
+      continue
+    }
 
     const dup = await duplicateExists(event)
     if (dup) {
@@ -356,5 +396,8 @@ for (const filePath of files) {
 
 const posted = results.filter((r) => r.status === 'posted').length
 const skipped = results.filter((r) => r.status === 'duplicate').length
+const blocked = results.filter((r) => r.status === 'skipped').length
 const failed = results.filter((r) => r.status === 'failed').length
-console.log(`\nDone: ${posted} posted, ${skipped} duplicates, ${failed} failed`)
+console.log(
+  `\nDone: ${posted} posted, ${skipped} duplicates, ${blocked} takeover/street-race skipped, ${failed} failed`,
+)

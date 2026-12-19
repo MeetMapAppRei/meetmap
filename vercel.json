@@ -4,7 +4,7 @@
       "maxDuration": 30
     },
     "api/extract-flyer.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/storage-presign.js": {
       "maxDuration": 15
@@ -32,6 +32,17 @@
     {
       "path": "/api/cron-import-flyers",
       "schedule": "0 9 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
     }
   ],
   "rewrites": [

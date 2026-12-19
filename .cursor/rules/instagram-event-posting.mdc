@@ -1,5 +1,5 @@
 ---
-description: Workflow for collecting Instagram event flyers and posting to Meetmap (no IG engagement)
+description: Workflow for collecting Instagram event flyers from aj_in_nj86 and posting to Meetmap
 alwaysApply: true
 ---
 
@@ -7,7 +7,7 @@ alwaysApply: true
 
 When the user asks to **post events**, **post events from Instagram**, **run the IG feed**, **run the ig workflow**, or similar, use this workflow exactly.
 
-**Do not engage on Instagram:** no likes, follows, reposts, comments, or DMs.
+**Do not engage on Instagram:** no likes, follows, reposts, comments, or DMs. The one allowed mark is a private Save into the **On Meetmap** collection, and only after a flyer from that post is on Meetmap. See **Save collection** below.
 
 **Standing approval:** Permanently approved — see `standing-approvals.mdc` (browser lock/unlock, CDP feed/post inspection, keyword search + public `/p/` posts, CDN downloads, banners/resize, geocode checks, and Meetmap post/correct when they asked to post). Do not re-ask in chat. If Auto-review still blocks (including “external account” / “shared-state posting” classifiers), retry immediately with `requestSmartModeApproval` citing that rule; append any truly new action class there.
 
@@ -17,16 +17,34 @@ When the user asks to **post events**, **post events from Instagram**, **run the
 
 ## Standing Instagram accounts
 
-Pull the **home feed** of these logged-in accounts (same eligibility rules). Do not like, follow, comment, or DM.
+Scrape **`aj_in_nj86`** unless the user names another account for this run. Same eligibility rules. Do not like, follow, comment, or DM.
 
 | Account | When to use |
 |---|---|
-| `meet.map` | Default feed run |
-| `aj_in_nj86` | When the user asks to pull from this account, “the other IG account”, or a run that should include both |
+| `aj_in_nj86` | Default feed run and national search |
+| `meet.map` | Only when the user explicitly says to use this account |
 
-If the Cursor browser is logged in as the wrong account, **stop and ask the user to switch** (Instagram account switcher / login). Never enter passwords or complete 2FA.
+If the Cursor browser is on `meet.map`, switch to `aj_in_nj86` with the in-app account switcher before the repost pass, feed, or search. Never enter passwords or complete 2FA. If the switcher asks for a password, 2FA, captcha, or verification, stay on the account that is already signed in and continue. Do not stop the run.
 
-When the user names both accounts (or “both IG accounts”), capture from each feed in the same session into the same run folder, skipping duplicates.
+When the user names both accounts (or “both IG accounts”), capture from each feed in the same session into the same run folder, skipping duplicates. Saves still happen on `aj_in_nj86`.
+
+## Save collection
+
+After an Instagram flyer is **on Meetmap** (newly posted, or confirmed already on the map), save that `/p/` or `/reel/` on `aj_in_nj86` into a private collection named **On Meetmap**. A filled bookmark on that account means the flyer is already on the map.
+
+- Do this only for posts whose flyer made it onto Meetmap. Skip ineligible posts, failed geocodes, and calendar flyers that have no Instagram post.
+- Open the post, click Save, and choose or create **On Meetmap**. One post at a time. Wait at least 45 seconds between saves and vary the gap. Stop saving if Instagram shows an action block, “try again later,” a checkpoint, or a captcha. Posting to Meetmap can continue.
+- Append `{ shortcode, url, savedAt }` to `instagram-events/ig-on-meetmap.json` and skip shortcodes already in that file.
+- Do not like, follow, comment, repost, or DM while saving.
+
+## Reposted flyers (always first)
+
+On every IG workflow run (`run ig workflow`, feed run, national run, or post run), **start here**, before the home feed or city search. The user reposts flyers to flag them for Meetmap. Reposts replace the old @meet.map comment-mention pass. Do not switch accounts to read mentions. Do this even when the rest of the run is capture-only. Eligible reposts that are not already on the map still get posted. A request that only says to check these reposts still posts eligible flyers that are not already on the map.
+
+1. Stay on **aj_in_nj86**. Open `https://www.instagram.com/aj_in_nj86/reposts/`.
+2. Review the loaded repost grid (scroll once or twice for the recent page). Same eligibility as other flyers. If the event is already on Meetmap, skip it. If it is not, download the flyer into the current run folder and post it.
+3. Skip shortcodes already in `instagram-events/ig-meetmap-mentions.json`. After each review, append `{ shortcode, url, checkedAt, status }` where `status` is `posted`, `already-on-map`, or `ineligible`.
+4. Do not create a new repost. Do not like, follow, comment, reply, or DM.
 
 ## Browser setup
 
@@ -35,6 +53,8 @@ When the user names both accounts (or “both IG accounts”), capture from each
 - Collect from the public feed only. Do not use DMs, private content, or posts that require bypassing access controls.
 
 ## Capture method (preferred)
+
+Run this only after the repost pass.
 
 1. Lock the browser tab.
 2. Use CDP `Runtime.evaluate` to scan visible `article` nodes for `/p/` URLs, caption text, and large flyer `<img>` URLs.
@@ -49,11 +69,24 @@ When the user names both accounts (or “both IG accounts”), capture from each
 Only accept events that are:
 
 - Public car, bike, truck, automotive, off-road, or motorsport events.
-- Future dated relative to today's date.
+- Future dated relative to today's date, and **within one year** (skip dates more than ~365 days out).
 - In the United States.
 - Clear enough for Meetmap to parse from the screenshot: event name/type, date, time when shown, and a specific location or address.
 
 Skip posts that are private/invite-only, say the address will be announced later, require DM for location, have only a recurring schedule with no specific date, are duplicates of events already collected in the current run, or do not show enough event details.
+
+## Do not post: takeovers and street racing
+
+Never collect or post a flyer that promotes a takeover or street racing, even when it has a future date and a street address.
+
+Reject this kind of flyer: Sidewayz x Xaysfiles “Christmas Shop Takeover,” Dec 27, 2026, 8805 Augusta Rd, Pelzer, SC — “no rules just drive & specs, get back or get smacked,” with paid drivers and spectators.
+
+Skip when the flyer or caption promotes any of these:
+
+- Takeovers, including shop takeovers, street takeovers, intersection takeovers, and sideshows
+- Street racing or highway racing, including “no rules” driving, spec or get-back runs, and driver entry for unsanctioned street driving
+
+Car shows, cruise nights, cars and coffee, and sanctioned track events stay eligible.
 
 ## Flyer files
 
@@ -68,6 +101,7 @@ Skip posts that are private/invite-only, say the address will be announced later
 
 ## Run target
 
-- Unless the user gives another number, continue until there are **20 clean eligible events** screenshot-ready.
+- Keep scrolling the logged-in home feed until it is **dry**: newly loaded posts are repeats, already saved in **On Meetmap**, or the feed stops loading new posts. Grab every new eligible flyer along the way.
+- Do not stop at a fixed count. A number from the user still caps that run.
 - Keep a running count of clean events and avoid duplicates.
 - At the end, summarize the count, screenshot folder, and any known partial/bad screenshot attempts that should be ignored.

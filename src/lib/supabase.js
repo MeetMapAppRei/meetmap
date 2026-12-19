@@ -519,6 +519,48 @@ export const updateEvent = async (eventId, updates) => {
   return { ...data, status: finalStatus, status_note: finalStatusNote, ...latest, ...rsvpStats }
 }
 
+const ENGAGEMENT_KINDS = new Set(['open', 'directions'])
+
+/** One open or direction tap per browser session. Fails quietly if the table is not created yet. */
+export async function recordEventEngagement(eventId, kind) {
+  const id = String(eventId || '').trim()
+  if (!id || !ENGAGEMENT_KINDS.has(kind)) return
+  const key = `mm-eng:${kind}:${id}`
+  try {
+    if (sessionStorage.getItem(key)) return
+  } catch {
+    /* private mode */
+  }
+  const { error } = await supabase.from('event_engagement').insert([{ event_id: id, kind }])
+  if (error) return
+  try {
+    sessionStorage.setItem(key, '1')
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Counts for the account that posted the event. Null when the table is missing or the viewer is not the owner. */
+export async function fetchOwnerEventEngagement(eventId) {
+  const id = String(eventId || '').trim()
+  if (!id) return null
+  const countKind = async (kind) => {
+    const { count, error } = await supabase
+      .from('event_engagement')
+      .select('id', { count: 'exact', head: true })
+      .eq('event_id', id)
+      .eq('kind', kind)
+    if (error) throw error
+    return count || 0
+  }
+  try {
+    const [opens, directions] = await Promise.all([countKind('open'), countKind('directions')])
+    return { opens, directions }
+  } catch {
+    return null
+  }
+}
+
 // ═══ FLYER IMPORTS (approval queue) ═══════════════════════
 export const fetchFlyerImports = async (userId, status = 'pending') => {
   const { data, error } = await supabase

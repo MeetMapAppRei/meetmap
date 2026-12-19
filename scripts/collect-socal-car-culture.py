@@ -5,7 +5,7 @@ import html as htmlmod
 import re
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import fitz
@@ -16,6 +16,7 @@ OUT_DIR = REPO / "instagram-events" / "socal-car-culture-to-post"
 HTML_PATH = WORK / "events.html"
 BASE = "http://www.socalcarculture.com/"
 TODAY = date.today()
+MAX_DATE = TODAY + timedelta(days=365)
 MONTHS = {
     "january": 1,
     "february": 2,
@@ -98,7 +99,7 @@ def pick_unique(events: list[dict]) -> list[dict]:
     chosen = []
     seen_flyers = set()
     for ev in events:
-        if ev["date"] <= TODAY:
+        if ev["date"] <= TODAY or ev["date"] > MAX_DATE:
             continue
         if ev["recurring"]:
             continue

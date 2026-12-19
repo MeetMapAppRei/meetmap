@@ -28,7 +28,12 @@
     "collect:socal": "python scripts/collect-socal-car-culture.py",
     "collect:csn": "python scripts/collect-carshownationals.py",
     "collect:csn:central": "python scripts/collect-carshownationals.py --region central",
-    "collect:calendars": "python scripts/collect-socal-car-culture.py && python scripts/collect-carshownationals.py"
+    "collect:motortexas": "python scripts/collect-motortexas.py",
+    "collect:southtexas": "python scripts/collect-southtexascc.py",
+    "collect:coolcruisers": "python scripts/collect-coolcruisers.py",
+    "collect:mwregion": "python scripts/collect-mwregion.py",
+    "collect:nwcc": "python scripts/collect-northwestcarculture.py",
+    "collect:calendars": "python scripts/collect-socal-car-culture.py && python scripts/collect-carshownationals.py && python scripts/collect-motortexas.py && python scripts/collect-southtexascc.py && python scripts/collect-coolcruisers.py && python scripts/collect-mwregion.py && python scripts/collect-northwestcarculture.py"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.750.0",

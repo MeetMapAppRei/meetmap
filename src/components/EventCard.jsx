@@ -3,6 +3,8 @@ import { formatEventAddressLine, getDirectionsUrl } from '../lib/eventLocation'
 import { useDirectionsAppPreference } from '../lib/useDirectionsAppPreference'
 import { CANCELED_RED, TYPE_COLORS, themePalette } from '../lib/themePalette'
 import { formatEventWhen } from '../lib/formatEventWhen'
+import { displayTags, effectiveType, eventTypeLabel } from '../lib/eventDisplay.mjs'
+import { recordEventEngagement } from '../lib/supabase'
 
 const STATUS_META = {
   moved: { label: 'Moved', fg: '#00D4FF', bg: '#00D4FF22' },
@@ -25,7 +27,7 @@ export default function EventCard({
 }) {
   const { isLight } = useTheme()
   const t = themePalette(isLight)
-  const color = TYPE_COLORS[event.type] || TYPE_COLORS.meet
+  const color = TYPE_COLORS[effectiveType(event)] || TYPE_COLORS.meet
   const when = formatEventWhen(event)
   const now = new Date()
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -109,7 +111,7 @@ export default function EventCard({
                 letterSpacing: 0.5,
               }}
             >
-              {event.type}
+              {eventTypeLabel(event)}
             </span>
             {event.featured && (
               <span
@@ -279,7 +281,7 @@ export default function EventCard({
 
         {event.tags?.length > 0 && (
           <div style={{ marginBottom: 8 }}>
-            {event.tags.slice(0, 4).map((tag) => (
+            {displayTags(event.tags).map((tag) => (
               <span
                 key={tag}
                 style={{
@@ -319,7 +321,10 @@ export default function EventCard({
               href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation()
+                recordEventEngagement(event.id, 'directions')
+              }}
               style={{
                 fontFamily: "'Inter', sans-serif",
                 fontSize: 11,
