@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
-import { refineExtractedEvent } from '../src/lib/eventDisplay.mjs'
 import { expireFinishedPromotions } from './_promotion.js'
 
 export const config = {
@@ -371,7 +370,8 @@ async function extractFlyer(req, candidate, appOrigin) {
   return json.extracted
 }
 
-function normalizeExtractedEvent(extracted) {
+async function normalizeExtractedEvent(extracted) {
+  const { refineExtractedEvent } = await import('../src/lib/eventDisplay.mjs')
   const type = lowerNorm(extracted?.type)
   const normalizedType = ALLOWED_TYPES.has(type) ? type : 'meet'
   const date = norm(extracted?.date)
@@ -702,7 +702,7 @@ export default async function handler(req, res) {
       try {
         log = await insertCandidateLog(supabase, run.id, candidate)
         const extracted = await extractFlyer(req, candidate, appOrigin)
-        const event = normalizeExtractedEvent(extracted)
+        const event = await normalizeExtractedEvent(extracted)
         const geocode = await geocodeEvent(event)
         const validation = validateExtracted(candidate, extracted, event, geocode)
         const dup = validation.ok ? await duplicateExists(supabase, event, geocode) : null

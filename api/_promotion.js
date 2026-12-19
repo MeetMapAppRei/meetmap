@@ -1,11 +1,14 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
-import {
-  PROMOTION_PRICE_CENTS,
-  canPurchasePromotion,
-  isEventPromoted,
-  todayKeyPacific,
-} from '../src/lib/eventPromotion.mjs'
+
+let promotionHelpersPromise
+
+function loadPromotionHelpers() {
+  if (!promotionHelpersPromise) {
+    promotionHelpersPromise = import('../src/lib/eventPromotion.mjs')
+  }
+  return promotionHelpersPromise
+}
 
 const ALLOWED_ORIGINS = new Set([
   'https://www.findcarmeets.com',
@@ -63,6 +66,7 @@ export function randomIntegrationSuffix() {
 }
 
 export async function expireFinishedPromotions(supabase) {
+  const { todayKeyPacific } = await loadPromotionHelpers()
   const today = todayKeyPacific()
   await supabase
     .from('events')
@@ -77,6 +81,8 @@ export async function expireFinishedPromotions(supabase) {
 }
 
 export async function fulfillPaidPromotion(supabase, session) {
+  const { PROMOTION_PRICE_CENTS, canPurchasePromotion, isEventPromoted, todayKeyPacific } =
+    await loadPromotionHelpers()
   const eventId = String(session?.metadata?.event_id || '').trim()
   const userId = String(session?.metadata?.user_id || '').trim()
   const promotionId = String(session?.metadata?.promotion_id || '').trim()

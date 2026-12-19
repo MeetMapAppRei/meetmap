@@ -1,5 +1,3 @@
-import { refineExtractedEvent } from '../src/lib/eventDisplay.mjs'
-
 export const config = {
   api: {
     bodyParser: {
@@ -143,9 +141,10 @@ function normalizeExtractedType(raw) {
   return 'meet'
 }
 
-function normalizeExtracted(extracted) {
+async function normalizeExtracted(extracted) {
   const withDates = normalizeExtractedDates(extracted)
   if (!withDates || typeof withDates !== 'object') return withDates
+  const { refineExtractedEvent } = await import('../src/lib/eventDisplay.mjs')
   return refineExtractedEvent({ ...withDates, type: normalizeExtractedType(withDates.type) })
 }
 
@@ -419,7 +418,7 @@ ${contextText}`
 
       const text = data.content?.[0]?.text || ''
       const clean = text.replace(/```json|```/g, '').trim()
-      const extracted = normalizeExtracted(JSON.parse(clean))
+      const extracted = await normalizeExtracted(JSON.parse(clean))
       const verified = await verifyAndNormalizeAddress(extracted)
       if (correlationId)
         console.log('[meetmap]', 'extract-flyer', 'ok', { correlationId, mode: 'base64' })
@@ -631,7 +630,7 @@ ${contextText}`
 
     const text = data.content?.[0]?.text || ''
     const clean = text.replace(/```json|```/g, '').trim()
-    const extracted = normalizeExtracted(JSON.parse(clean))
+    const extracted = await normalizeExtracted(JSON.parse(clean))
     const verified = await verifyAndNormalizeAddress(extracted)
 
     if (correlationId)

@@ -1,9 +1,4 @@
 import {
-  PROMOTION_PRICE_CENTS,
-  canPurchasePromotion,
-  todayKeyPacific,
-} from '../src/lib/eventPromotion.mjs'
-import {
   expireFinishedPromotions,
   getServiceSupabase,
   getStripe,
@@ -60,6 +55,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'This meet cannot be promoted.' })
     }
 
+    const { PROMOTION_PRICE_CENTS, canPurchasePromotion, todayKeyPacific } =
+      await import('../src/lib/eventPromotion.mjs')
     const eligibility = canPurchasePromotion(event, todayKeyPacific())
     if (!eligibility.ok) return res.status(400).json({ error: eligibility.reason })
 
