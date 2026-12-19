@@ -24,6 +24,12 @@
     "api/cron-import-flyers.js": {
       "maxDuration": 60
     },
+    "api/promote-checkout.js": {
+      "maxDuration": 15
+    },
+    "api/stripe-webhook.js": {
+      "maxDuration": 15
+    },
     "api/sitemap.xml.js": {
       "maxDuration": 15
     }

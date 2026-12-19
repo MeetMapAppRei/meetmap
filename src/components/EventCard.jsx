@@ -5,6 +5,7 @@ import { CANCELED_RED, TYPE_COLORS, themePalette } from '../lib/themePalette'
 import { formatEventWhen } from '../lib/formatEventWhen'
 import { displayTags, effectiveType, eventTypeLabel } from '../lib/eventDisplay.mjs'
 import { recordEventEngagement } from '../lib/supabase'
+import { isEventPromoted } from '../lib/eventPromotion.mjs'
 
 const STATUS_META = {
   moved: { label: 'Moved', fg: '#00D4FF', bg: '#00D4FF22' },
@@ -36,7 +37,8 @@ export default function EventCard({
   const isPast = event.date < today
   const goingCount = Number(event.going_count)
   const milesLabel = formatMilesAway(milesAway)
-  const cardBackground = event.featured
+  const promoted = isEventPromoted(event)
+  const cardBackground = promoted
     ? isLight
       ? 'linear-gradient(135deg, #FFFFFF, #F6F6F6)'
       : `linear-gradient(135deg, ${t.hover}, ${t.card})`
@@ -53,8 +55,8 @@ export default function EventCard({
       onClick={onClick}
       style={{
         background: cardBackground,
-        border: `1px solid ${event.featured ? t.radiusBorder : t.border}`,
-        borderLeft: `3px solid ${event.featured ? t.accent : color}`,
+        border: `1px solid ${promoted ? t.radiusBorder : t.border}`,
+        borderLeft: `3px solid ${promoted ? t.accent : color}`,
         borderRadius: 12,
         marginBottom: 10,
         overflow: 'hidden',
@@ -113,7 +115,7 @@ export default function EventCard({
             >
               {eventTypeLabel(event)}
             </span>
-            {event.featured && (
+            {promoted && (
               <span
                 style={{
                   fontFamily: "'Inter', sans-serif",

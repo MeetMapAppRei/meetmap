@@ -5,7 +5,7 @@ const SUPABASE_ANON_KEY =
 const CACHE_KEY = 'meetmap.upcomingEvents.v1'
 const CACHE_MAX_AGE_MS = 36 * 60 * 60 * 1000
 const LIST_SELECT =
-  'id,user_id,title,type,date,time,location,city,address,lat,lng,tags,host,photo_url,featured,created_at,moderation_status,event_attendees(count)'
+  'id,user_id,title,type,date,time,location,city,address,lat,lng,tags,host,photo_url,featured,featured_from,featured_until,created_at,moderation_status,event_attendees(count)'
 
 const todayKey = () => {
   const d = new Date()
@@ -65,6 +65,8 @@ const slimEvent = (event) => ({
   host: event.host || '',
   photo_url: event.photo_url || '',
   featured: Boolean(event.featured),
+  featured_from: event.featured_from || null,
+  featured_until: event.featured_until || null,
   created_at: event.created_at,
   moderation_status: event.moderation_status || 'active',
   status: event.status || 'active',

@@ -85,10 +85,10 @@ const EVENT_FETCH_MAX_PAGES = 50
 
 /** List/map payload — omit moderation audit columns to cut read IO. */
 const EVENT_LIST_SELECT =
-  'id, user_id, title, type, date, time, location, city, address, lat, lng, tags, host, photo_url, featured, created_at, moderation_status'
+  'id, user_id, title, type, date, time, location, city, address, lat, lng, tags, host, photo_url, featured, featured_from, featured_until, created_at, moderation_status'
 
 const EVENT_DEDUPE_SELECT =
-  'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at'
+  'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, featured_from, featured_until, created_at'
 
 const fetchProfilesByIds = async (userIds) => {
   const ids = Array.from(new Set((userIds || []).filter(Boolean)))
@@ -457,12 +457,14 @@ export const createEvent = async (eventData, userId) => {
   const insertRow = { ...enriched, user_id: userId, type: normalizeEventType(enriched?.type) }
   if (insertRow.id == null || insertRow.id === '') delete insertRow.id
   delete insertRow.featured
+  delete insertRow.featured_from
+  delete insertRow.featured_until
 
   const { data, error } = await supabase
     .from('events')
     .insert([insertRow])
     .select(
-      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at, event_attendees(count)',
+      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, featured_from, featured_until, created_at, event_attendees(count)',
     )
     .single()
   if (error) {
@@ -478,6 +480,8 @@ export const createEvent = async (eventData, userId) => {
 export const updateEvent = async (eventId, updates) => {
   const { status, status_note, ...eventUpdates } = updates || {}
   delete eventUpdates.featured
+  delete eventUpdates.featured_from
+  delete eventUpdates.featured_until
   if (Object.prototype.hasOwnProperty.call(eventUpdates, 'type')) {
     eventUpdates.type = normalizeEventType(eventUpdates.type)
   }
@@ -486,7 +490,7 @@ export const updateEvent = async (eventId, updates) => {
     .update(eventUpdates)
     .eq('id', eventId)
     .select(
-      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at, event_attendees(count)',
+      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, featured_from, featured_until, created_at, event_attendees(count)',
     )
     .single()
   if (error) throw error
@@ -1448,10 +1452,14 @@ export async function fetchIsModerationAdmin(userId) {
 export const setEventFeatured = async (eventId, featured) => {
   const { data, error } = await supabase
     .from('events')
-    .update({ featured: Boolean(featured) })
+    .update({
+      featured: Boolean(featured),
+      featured_from: null,
+      featured_until: null,
+    })
     .eq('id', eventId)
     .select(
-      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, created_at, event_attendees(count)',
+      'id, user_id, title, type, date, time, location, city, address, lat, lng, description, tags, host, photo_url, featured, featured_from, featured_until, created_at, event_attendees(count)',
     )
     .single()
   if (error) throw error

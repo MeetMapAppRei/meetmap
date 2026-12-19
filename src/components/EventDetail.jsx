@@ -31,6 +31,13 @@ import { useDirectionsAppPreference } from '../lib/useDirectionsAppPreference'
 import { makeClientUuid } from '../lib/clientUuid'
 import { userMessageForPostSubmitError } from '../lib/postErrorMessages'
 import { normalizeEventType } from '../lib/postEventValidation'
+import { isNativeAppShell } from '../lib/pushNotifications'
+import {
+  canPurchasePromotion,
+  isEventPromoted,
+  PROMOTION_PRICE_CENTS,
+} from '../lib/eventPromotion.mjs'
+import { startMeetPromotion } from '../lib/promoteCheckout'
 import ReportEventModal from './ReportEventModal'
 
 const STATUS_META = {
@@ -514,6 +521,8 @@ export default function EventDetail({
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false)
   const [engagement, setEngagement] = useState(null)
   const [featuring, setFeaturing] = useState(false)
+  const [promoting, setPromoting] = useState(false)
+  const [promoteError, setPromoteError] = useState('')
   const [isModerationAdmin, setIsModerationAdmin] = useState(false)
   const canFeaturePin = Boolean(canFeaturePinHint || isModerationAdmin)
   const bottomRef = useRef()
@@ -601,6 +610,51 @@ export default function EventDetail({
       setFeaturing(false)
     }
   }
+
+  const promoteMeet = async () => {
+    if (!event?.id || promoting) return
+    if (!user) return onAuthNeeded?.()
+    setPromoteError('')
+    setPromoting(true)
+    try {
+      await startMeetPromotion(event.id)
+    } catch (error) {
+      setPromoteError(error.message || 'Could not start checkout.')
+      setPromoting(false)
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !event?.id) return undefined
+    const params = new URLSearchParams(window.location.search)
+    const status = params.get('promoted')
+    if (status !== 'success' && status !== 'cancel') return undefined
+    params.delete('promoted')
+    const nextSearch = params.toString()
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`,
+    )
+    if (status === 'cancel') {
+      setToast('Promotion checkout canceled')
+      return undefined
+    }
+    setToast('Payment received. Promotion turns on after Stripe confirms it.')
+    const eventId = event.id
+    let cancelled = false
+    fetchEventById(eventId)
+      .then((fresh) => {
+        if (cancelled || !fresh) return
+        setEvent((current) => (current?.id === fresh.id ? { ...current, ...fresh } : current))
+        onUpdated?.(fresh)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+    // Refresh once when the checkout return lands on this meet.
+  }, [event?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fix pins geocoded under country=us when the address is abroad (e.g. White Plains, MD vs Quezon City).
   useEffect(() => {
@@ -1475,6 +1529,73 @@ export default function EventDetail({
               >
                 {event.featured ? 'Remove featured pin' : 'Feature this pin'}
               </button>
+            </div>
+          )}
+
+          {isOwner && !isNativeAppShell() && (
+            <div style={{ marginBottom: 16 }}>
+              {isEventPromoted(event) ? (
+                <div
+                  style={{
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: 13,
+                    color: t.accentText,
+                    fontWeight: 700,
+                  }}
+                >
+                  This meet is promoted
+                  {event.featured_until ? ` through ${event.featured_until}` : ''}.
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={promoteMeet}
+                    disabled={promoting || !canPurchasePromotion(event).ok}
+                    style={{
+                      width: '100%',
+                      background: t.accent,
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 10,
+                      padding: '10px',
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: 14,
+                      fontWeight: 700,
+                      cursor: promoting || !canPurchasePromotion(event).ok ? 'default' : 'pointer',
+                      opacity: canPurchasePromotion(event).ok ? 1 : 0.7,
+                    }}
+                  >
+                    {promoting
+                      ? 'Opening checkout…'
+                      : `Promote this meet · $${(PROMOTION_PRICE_CENTS / 100).toFixed(2)}`}
+                  </button>
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: 12,
+                      color: t.secondary,
+                    }}
+                  >
+                    {canPurchasePromotion(event).ok
+                      ? 'Larger pin, Promoted badge, and top placement through the meet date. Available within 14 days of the meet.'
+                      : canPurchasePromotion(event).reason}
+                  </div>
+                  {promoteError ? (
+                    <div
+                      style={{
+                        marginTop: 6,
+                        fontFamily: "'Inter', sans-serif",
+                        fontSize: 12,
+                        color: CANCELED_RED,
+                      }}
+                    >
+                      {promoteError}
+                    </div>
+                  ) : null}
+                </>
+              )}
             </div>
           )}
 

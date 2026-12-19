@@ -35,6 +35,7 @@ import { ThemeProvider } from './lib/ThemeContext'
 import { useTheme } from './lib/useTheme'
 import { themePalette } from './lib/themePalette'
 import { withLocalPromotedSamples } from './lib/localPromotedSample'
+import { isEventPromoted } from './lib/eventPromotion.mjs'
 import {
   getWebNotificationPermission,
   requestWebNotificationPermission,
@@ -2761,7 +2762,7 @@ function AppInner() {
               {!debouncedSearchQuery &&
                 filterType === 'all' &&
                 view !== 'mine' &&
-                sortedEventsForCurrentView.some((e) => e.featured) && (
+                sortedEventsForCurrentView.some((e) => isEventPromoted(e)) && (
                   <div style={{ marginBottom: 4 }}>
                     <div
                       style={{
@@ -2775,7 +2776,7 @@ function AppInner() {
                       PROMOTED
                     </div>
                     {sortedEventsForCurrentView
-                      .filter((e) => e.featured)
+                      .filter((e) => isEventPromoted(e))
                       .map((e) => (
                         <EventCard
                           key={e.id}
@@ -2804,7 +2805,7 @@ function AppInner() {
                 .filter((e) =>
                   debouncedSearchQuery || filterType !== 'all' || view === 'mine'
                     ? true
-                    : !e.featured,
+                    : !isEventPromoted(e),
                 )
                 .map((e) => (
                   <EventCard

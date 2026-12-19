@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 import { refineExtractedEvent } from '../src/lib/eventDisplay.mjs'
+import { expireFinishedPromotions } from './_promotion.js'
 
 export const config = {
   api: {
@@ -666,6 +667,12 @@ export default async function handler(req, res) {
 
   const supabase = getAdminClient()
   if (!supabase) return res.status(500).json({ error: 'Supabase service role is not configured' })
+
+  try {
+    await expireFinishedPromotions(supabase)
+  } catch (error) {
+    console.warn('[cron-import-flyers] promotion expiry skipped:', error?.message || error)
+  }
 
   const dryRun =
     String(req.query?.dryRun ?? req.body?.dryRun ?? process.env.FLYER_IMPORT_DRY_RUN ?? 'true')

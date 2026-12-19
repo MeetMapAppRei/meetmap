@@ -1,5 +1,6 @@
 import { ACCENT, TYPE_COLORS } from './themePalette'
 import { effectiveType } from './eventDisplay.mjs'
+import { isEventPromoted } from './eventPromotion.mjs'
 
 const SOURCE_ID = 'meetmap-events'
 const PROMO_SOURCE_ID = 'meetmap-promoted'
@@ -21,7 +22,7 @@ const pointColor = [
 export function eventsToFeatureCollection(events, { promoted = false } = {}) {
   const features = []
   for (const event of events || []) {
-    if (Boolean(event?.featured) !== promoted) continue
+    if (Boolean(isEventPromoted(event)) !== promoted) continue
     const lat = Number(event?.lat)
     const lng = Number(event?.lng)
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue
@@ -129,7 +130,7 @@ export function installEventLayers(map, { getEvent, onSelect }) {
     type: 'circle',
     source: PROMO_SOURCE_ID,
     paint: {
-      'circle-radius': 11,
+      'circle-radius': 13,
       'circle-color': 'rgba(0,0,0,0)',
       'circle-stroke-width': 2,
       'circle-stroke-color': ACCENT,
@@ -142,7 +143,7 @@ export function installEventLayers(map, { getEvent, onSelect }) {
     source: PROMO_SOURCE_ID,
     paint: {
       'circle-color': pointColor,
-      'circle-radius': 6,
+      'circle-radius': 8,
       'circle-stroke-width': 2,
       'circle-stroke-color': '#F4F0EA',
     },
