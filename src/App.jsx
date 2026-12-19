@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { readCachedUpcomingEvents, writeCachedUpcomingEvents } from './lib/upcomingEventsBootstrap'
 import { eventMatchesTypeFilter } from './lib/eventDisplay.mjs'
+import { eventMatchesSearch } from './lib/geoDirectory.mjs'
 import { Capacitor } from '@capacitor/core'
 import { App as CapacitorApp } from '@capacitor/app'
 import { AuthProvider } from './lib/AuthContext'
@@ -606,17 +607,14 @@ function AppInner() {
   }, [closeSelectedEvent])
 
   const loadEvents = useCallback(async () => {
-    const defaultList = !showPast && !debouncedSearchQuery
+    const defaultList = !showPast
     const hasCache = defaultList && readCachedUpcomingEvents().length > 0
     if (!hasCache) setLoading(true)
     try {
-      const data = await fetchEvents(
-        { type: 'all', search: debouncedSearchQuery, showPast },
-        (rows) => {
-          setEvents(rows || [])
-          setLoading(false)
-        },
-      )
+      const data = await fetchEvents({ type: 'all', showPast }, (rows) => {
+        setEvents(rows || [])
+        setLoading(false)
+      })
       setEvents(data || [])
       if (defaultList) writeCachedUpcomingEvents(data || [])
     } catch (e) {
@@ -626,7 +624,7 @@ function AppInner() {
     } finally {
       setLoading(false)
     }
-  }, [debouncedSearchQuery, showPast])
+  }, [showPast])
 
   useEffect(() => {
     loadEvents()
@@ -1099,7 +1097,11 @@ function AppInner() {
       ? pastFilteredEvents
       : pastFilteredEvents.filter((e) => eventMatchesTypeFilter(e, filterType))
 
-  const filteredDedupedEvents = dedupeEventsByLikelyDuplicate(typeFilteredEvents)
+  const searchFilteredEvents = debouncedSearchQuery
+    ? typeFilteredEvents.filter((e) => eventMatchesSearch(e, debouncedSearchQuery))
+    : typeFilteredEvents
+
+  const filteredDedupedEvents = dedupeEventsByLikelyDuplicate(searchFilteredEvents)
 
   const { startKey: thisWeekStartKey, endKey: thisWeekEndKey } = weekRangeKeysLocal()
   const { startKey: weekendStartKey, endKey: weekendEndKey } = weekendRangeKeysLocal()
