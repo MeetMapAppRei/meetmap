@@ -30,7 +30,7 @@ import {
 import { useDirectionsAppPreference } from '../lib/useDirectionsAppPreference'
 import { makeClientUuid } from '../lib/clientUuid'
 import { userMessageForPostSubmitError } from '../lib/postErrorMessages'
-import { normalizeEventType } from '../lib/postEventValidation'
+import { normalizeEventType, tagsToArray } from '../lib/postEventValidation'
 import { isNativeAppShell } from '../lib/pushNotifications'
 import {
   canPurchasePromotion,
@@ -185,10 +185,7 @@ function EditForm({ event, onSaved, onCancel }) {
         if (geocoded) finalCoords = geocoded
       }
 
-      const tagsArray = form.tags
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean)
+      const tagsArray = tagsToArray(form.tags)
       const safeLocation = String(form.location || '').trim() || String(form.city || '').trim()
       const updates = {
         title: form.title,

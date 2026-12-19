@@ -145,7 +145,19 @@ async function normalizeExtracted(extracted) {
   const withDates = normalizeExtractedDates(extracted)
   if (!withDates || typeof withDates !== 'object') return withDates
   const { refineExtractedEvent } = await import('../src/lib/eventDisplay.mjs')
-  return refineExtractedEvent({ ...withDates, type: normalizeExtractedType(withDates.type) })
+  const refined = refineExtractedEvent({
+    ...withDates,
+    type: normalizeExtractedType(withDates.type),
+  })
+  if (!refined || typeof refined !== 'object') return refined
+  // Post forms edit tags as comma-separated text. Keep that contract even after sanitizing.
+  const tags = Array.isArray(refined.tags)
+    ? refined.tags
+        .map((tag) => String(tag || '').trim())
+        .filter(Boolean)
+        .join(', ')
+    : String(refined.tags || '')
+  return { ...refined, tags }
 }
 
 const looksLikeUsZip = (s) => /\b\d{5}(?:-\d{4})?\b/.test(String(s || ''))

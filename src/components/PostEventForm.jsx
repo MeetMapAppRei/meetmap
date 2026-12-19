@@ -21,6 +21,8 @@ import {
   messageForMissingPostEventFields,
   normalizeEventType,
   POST_EVENT_REQUIRED_FIELDS,
+  tagsToArray,
+  tagsToFormText,
 } from '../lib/postEventValidation'
 import { compressImageForUpload, compressImageForUploadUnder } from '../lib/compressImageForUpload'
 import { eventsLikelyDuplicatePair } from '../lib/eventDedupe'
@@ -528,6 +530,7 @@ export default function PostEventForm({ onClose, onPosted }) {
       ...prev,
       ...snap.form,
       type: normalizeEventType(snap.form?.type, prev.type),
+      tags: tagsToFormText(snap.form?.tags),
     }))
     if (snap.flyerDates?.length) setFlyerDates(snap.flyerDates)
     if (snap.coords?.lat != null && snap.coords?.lng != null) {
@@ -781,7 +784,7 @@ export default function PostEventForm({ onClose, onPosted }) {
         city: info.city || prev.city,
         host: info.host || prev.host,
         description: info.description || prev.description,
-        tags: info.tags || prev.tags,
+        tags: tagsToFormText(info.tags) || prev.tags,
       }))
       setFlyerSuccess(true)
       // Auto-geocode after import — failures must not look like "flyer failed" (see green success banner).
@@ -911,10 +914,7 @@ export default function PostEventForm({ onClose, onPosted }) {
           )
         }
       }
-      const tagsArray = form.tags
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean)
+      const tagsArray = tagsToArray(form.tags)
       const safeLocation = String(form.location || '').trim() || String(form.city || '').trim()
       const hasPhotoAtSubmit = !!photo
       // Always assign a client UUID so inserts never send id=null (which blocks DB defaults).

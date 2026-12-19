@@ -71,7 +71,12 @@ export function savePostPrefill({ form, flyerDates, coords }) {
       city: form.city || '',
       address: form.address || '',
       description: form.description || '',
-      tags: form.tags || '',
+      tags: Array.isArray(form.tags)
+        ? form.tags
+            .map((tag) => String(tag || '').trim())
+            .filter(Boolean)
+            .join(', ')
+        : form.tags || '',
       host: form.host || '',
     },
     flyerDates: [...dates],

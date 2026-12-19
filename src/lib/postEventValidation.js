@@ -24,6 +24,28 @@ export function normalizeEventType(raw, fallback = 'meet') {
   return ALLOWED_EVENT_TYPES.includes(fb) ? fb : 'meet'
 }
 
+/** Flyer extract may return tags as a list; the post form edits them as comma-separated text. */
+export function tagsToFormText(value) {
+  if (Array.isArray(value)) {
+    return value
+      .map((tag) => String(tag || '').trim())
+      .filter(Boolean)
+      .join(', ')
+  }
+  return String(value || '')
+}
+
+/** Split form tags whether they are still a list or already comma-separated text. */
+export function tagsToArray(value) {
+  if (Array.isArray(value)) {
+    return value.map((tag) => String(tag || '').trim()).filter(Boolean)
+  }
+  return String(value || '')
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+}
+
 /** Required fields for posting a meet (client + user-facing labels). */
 export const POST_EVENT_REQUIRED_FIELDS = [
   { key: 'title', label: 'Event Name', hint: 'Add an event name' },
